@@ -6,6 +6,10 @@ function goMaterias() {
   window.location.href = "/materiaprima.html";
 }
 
+function goProveedores() {
+  window.location.href = "/proveidor.html";
+}
+
 function logout() {
   localStorage.removeItem("usuario");
   window.location.href = "/login.html";
@@ -49,5 +53,9 @@ function setActivePage() {
     // MATERIAS PRIMAS
     if (path.includes("materiaprima")) {
         buttons[1]?.classList.add("active");
+    }
+    // PROVEIDORS
+    if (path.includes("proveidor")) {
+        buttons[2]?.classList.add("active");
     }
 }

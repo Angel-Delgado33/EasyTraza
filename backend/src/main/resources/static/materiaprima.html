@@ -8,10 +8,8 @@
   <link rel="stylesheet" href="/sidebar.css">
   <script src="/sidebar.js" defer></script>
 
-  <!-- ESTILO PÁGINA -->
+  <!-- PÁGINA -->
   <link rel="stylesheet" href="/materiaprima.css">
-
-  <!-- JS PÁGINA -->
   <script src="/materiaprima.js" defer></script>
 </head>
 
@@ -26,9 +24,8 @@ fetch("/sidebar.html")
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
 
-    // 🔥 CLAVE: esperar a que el DOM se pinte
     requestAnimationFrame(() => {
-        setActivePage();
+      setActivePage();
     });
   });
 </script>
@@ -40,10 +37,18 @@ fetch("/sidebar.html")
 
     <h1>📦 Materias Primas</h1>
 
+    <!-- 🔎 BUSCADOR -->
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="🔎 Buscar por nombre..."
+      onkeyup="filterMaterias()"
+      class="search-box"
+    />
+
     <button class="btn-primary" onclick="openModal()">
       + Nueva materia prima
     </button>
-    
 
     <table>
       <thead>

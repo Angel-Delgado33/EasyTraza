@@ -1,0 +1,118 @@
+const API = "http://localhost:8080/proveedores";
+
+let proveedoresOriginal = [];
+let editingId = null;
+
+/* ===== LOAD ===== */
+async function loadProveedores() {
+  const res = await fetch(API);
+  proveedoresOriginal = await res.json();
+  renderTable(proveedoresOriginal);
+}
+
+/* ===== RENDER ===== */
+function renderTable(data) {
+  const tbody = document.getElementById("tablaProveedores");
+  tbody.innerHTML = "";
+
+  data.forEach(p => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.nombre}</td>
+        <td>${p.telefono}</td>
+        <td>${p.correo}</td>
+        <td>${p.direccion}</td>
+        <td>
+          <button onclick="editProveedor(${p.id})">✏️</button>
+          <button onclick="deleteProveedor(${p.id})">🗑️</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+/* ===== BUSCAR ===== */
+function filterProveedores() {
+  const value = document.getElementById("searchInput").value.toLowerCase();
+
+  const filtrados = proveedoresOriginal.filter(p =>
+    p.nombre.toLowerCase().includes(value)
+  );
+
+  renderTable(filtrados);
+}
+
+/* ===== EDITAR ===== */
+function editProveedor(id) {
+  const p = proveedoresOriginal.find(p => p.id === id);
+
+  document.getElementById("nombre").value = p.nombre;
+  document.getElementById("telefono").value = p.telefono;
+  document.getElementById("correo").value = p.correo;
+  document.getElementById("direccion").value = p.direccion;
+  document.getElementById("observaciones").value = p.observaciones;
+
+  document.getElementById("modalTitle").textContent = "Editar proveedor";
+  document.getElementById("btnSave").textContent = "Actualizar";
+
+  editingId = id;
+
+  openModal();
+}
+
+/* ===== MODAL ===== */
+function openModal() {
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+
+  document.getElementById("nombre").value = "";
+  document.getElementById("telefono").value = "";
+  document.getElementById("correo").value = "";
+  document.getElementById("direccion").value = "";
+  document.getElementById("observaciones").value = "";
+
+  document.getElementById("modalTitle").textContent = "Nuevo proveedor";
+  document.getElementById("btnSave").textContent = "Guardar";
+
+  editingId = null;
+}
+
+/* ===== GUARDAR ===== */
+async function saveProveedor() {
+  const proveedor = {
+    nombre: document.getElementById("nombre").value,
+    telefono: document.getElementById("telefono").value,
+    correo: document.getElementById("correo").value,
+    direccion: document.getElementById("direccion").value,
+    observaciones: document.getElementById("observaciones").value
+  };
+
+  if (editingId) {
+    await fetch(`${API}/${editingId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(proveedor)
+    });
+  } else {
+    await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(proveedor)
+    });
+  }
+
+  closeModal();
+  loadProveedores();
+}
+
+/* ===== DELETE ===== */
+async function deleteProveedor(id) {
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  loadProveedores();
+}
+
+/* ===== INIT ===== */
+loadProveedores();

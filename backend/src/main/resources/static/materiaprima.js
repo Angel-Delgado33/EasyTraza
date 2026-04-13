@@ -1,16 +1,21 @@
 const API = "http://localhost:8080/materias-primas";
 
-let materias = [];
+let materiasOriginal = [];
 
-/* ===== CARGAR DATOS ===== */
+/* ===== LOAD ===== */
 async function loadMaterias() {
   const res = await fetch(API);
-  materias = await res.json();
+  materiasOriginal = await res.json();
 
+  renderTable(materiasOriginal);
+}
+
+/* ===== RENDER ===== */
+function renderTable(data) {
   const tbody = document.getElementById("tablaMaterias");
   tbody.innerHTML = "";
 
-  materias.forEach(m => {
+  data.forEach(m => {
     tbody.innerHTML += `
       <tr>
         <td>${m.nombre}</td>
@@ -21,6 +26,17 @@ async function loadMaterias() {
       </tr>
     `;
   });
+}
+
+/* ===== SEARCH ===== */
+function filterMaterias() {
+  const value = document.getElementById("searchInput").value.toLowerCase();
+
+  const filtradas = materiasOriginal.filter(m =>
+    m.nombre.toLowerCase().includes(value)
+  );
+
+  renderTable(filtradas);
 }
 
 /* ===== MODAL ===== */
@@ -34,7 +50,7 @@ function closeModal() {
   document.getElementById("descripcion").value = "";
 }
 
-/* ===== CREAR ===== */
+/* ===== CREATE ===== */
 async function saveMateria() {
   const nombre = document.getElementById("nombre").value;
   const descripcion = document.getElementById("descripcion").value;
@@ -49,12 +65,9 @@ async function saveMateria() {
   loadMaterias();
 }
 
-/* ===== BORRAR ===== */
+/* ===== DELETE ===== */
 async function deleteMateria(id) {
-  await fetch(`${API}/${id}`, {
-    method: "DELETE"
-  });
-
+  await fetch(`${API}/${id}`, { method: "DELETE" });
   loadMaterias();
 }
 
