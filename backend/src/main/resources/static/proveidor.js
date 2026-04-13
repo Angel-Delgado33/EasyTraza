@@ -31,7 +31,7 @@ function renderTable(data) {
   });
 }
 
-/* ===== BUSCAR ===== */
+/* ===== SEARCH ===== */
 function filterProveedores() {
   const value = document.getElementById("searchInput").value.toLowerCase();
 
@@ -42,7 +42,16 @@ function filterProveedores() {
   renderTable(filtrados);
 }
 
-/* ===== EDITAR ===== */
+/* ===== VALIDACIONES ===== */
+function validarTelefono(tel) {
+  return /^[0-9]{9}$/.test(tel);
+}
+
+function validarCorreo(correo) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+}
+
+/* ===== EDIT ===== */
 function editProveedor(id) {
   const p = proveedoresOriginal.find(p => p.id === id);
 
@@ -74,20 +83,49 @@ function closeModal() {
   document.getElementById("direccion").value = "";
   document.getElementById("observaciones").value = "";
 
+  document.getElementById("errorTelefono").textContent = "";
+  document.getElementById("errorCorreo").textContent = "";
+
   document.getElementById("modalTitle").textContent = "Nuevo proveedor";
   document.getElementById("btnSave").textContent = "Guardar";
 
   editingId = null;
 }
 
-/* ===== GUARDAR ===== */
+/* ===== SAVE ===== */
 async function saveProveedor() {
+
+  const nombre = document.getElementById("nombre").value;
+  const telefono = document.getElementById("telefono").value;
+  const correo = document.getElementById("correo").value;
+  const direccion = document.getElementById("direccion").value;
+  const observaciones = document.getElementById("observaciones").value;
+
+  let valid = true;
+
+  document.getElementById("errorTelefono").textContent = "";
+  document.getElementById("errorCorreo").textContent = "";
+
+  if (!validarTelefono(telefono)) {
+    document.getElementById("errorTelefono").textContent =
+      "Teléfono debe tener 9 dígitos";
+    valid = false;
+  }
+
+  if (!validarCorreo(correo)) {
+    document.getElementById("errorCorreo").textContent =
+      "Correo no válido";
+    valid = false;
+  }
+
+  if (!valid) return;
+
   const proveedor = {
-    nombre: document.getElementById("nombre").value,
-    telefono: document.getElementById("telefono").value,
-    correo: document.getElementById("correo").value,
-    direccion: document.getElementById("direccion").value,
-    observaciones: document.getElementById("observaciones").value
+    nombre,
+    telefono,
+    correo,
+    direccion,
+    observaciones
   };
 
   if (editingId) {

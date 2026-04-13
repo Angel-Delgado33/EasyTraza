@@ -7,6 +7,9 @@ package copernic.cat.easytraza.controller;
 import copernic.cat.easytraza.entities.Proveidor;
 import copernic.cat.easytraza.service.ProveidorService;
 import java.util.List;
+
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,19 +40,22 @@ public class ProveidorController {
         return service.getAll();
     }
 
+    // CREATE
     @PostMapping
-    public Proveidor create(@RequestBody Proveidor p) {
+    public Proveidor create(@Valid @RequestBody Proveidor p) {
         return service.save(p);
     }
 
+    // DELETE
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
+
+    // UPDATE
     @PutMapping("/{id}")
-    
-public Proveidor update(@PathVariable Long id, @RequestBody Proveidor p) {
-    p.setId(id); 
-    return service.save(p);
-}
+    public Proveidor update(@PathVariable Long id, @Valid @RequestBody Proveidor p) {
+        p.setId(id);
+        return service.save(p);
+    }
 }

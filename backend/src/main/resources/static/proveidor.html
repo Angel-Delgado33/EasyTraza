@@ -4,14 +4,10 @@
   <meta charset="UTF-8">
   <title>Proveedores</title>
 
-  <!-- SIDEBAR -->
   <link rel="stylesheet" href="/sidebar.css">
   <script src="/sidebar.js" defer></script>
 
-  <!-- ESTILOS -->
   <link rel="stylesheet" href="/proveidor.css">
-
-  <!-- JS -->
   <script src="/proveidor.js" defer></script>
 </head>
 
@@ -47,6 +43,7 @@ fetch("/sidebar.html")
           <th>Acciones</th>
         </tr>
       </thead>
+
       <tbody id="tablaProveedores"></tbody>
     </table>
 
@@ -60,9 +57,15 @@ fetch("/sidebar.html")
     <h2 id="modalTitle">Nuevo proveedor</h2>
 
     <input type="text" id="nombre" placeholder="Nombre">
+
     <input type="text" id="telefono" placeholder="Teléfono">
+    <small id="errorTelefono" class="error"></small>
+
     <input type="text" id="correo" placeholder="Correo">
+    <small id="errorCorreo" class="error"></small>
+
     <input type="text" id="direccion" placeholder="Dirección">
+
     <textarea id="observaciones" placeholder="Observaciones"></textarea>
 
     <div class="modal-actions">
