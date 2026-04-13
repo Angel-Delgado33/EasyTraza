@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Home</title>
+    </head>
+    <body>
+
+        <h1 id="welcome">Cargando...</h1>
+
+        <button onclick="logout()">Cerrar sesión</button>
+
+        <script>
+            // 🔹 Obtener usuario del localStorage
+            const user = JSON.parse(localStorage.getItem("usuario"));
+
+            // 🔹 Si no hay usuario, volver al login
+            if (!user) {
+                window.location.href = "login.html";
+            }
+
+            // 🔹 Mostrar mensaje de bienvenida
+            document.getElementById("welcome").textContent =
+                    "Bienvenido " + user.nombreCompleto + " (" + user.rol + ")";
+
+            // 🔹 Logout
+            function logout() {
+                localStorage.removeItem("usuario");
+                window.location.href = "login.html";
+            }
+        </script>
+
+    </body>
+</html>
