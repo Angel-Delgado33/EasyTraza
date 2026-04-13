@@ -1,0 +1,88 @@
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== BODY ===== */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1a0f0a, #3b1f0f, #ff8c00, #ffd000);
+    color: white;
+    min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 100vh;
+
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(10px);
+
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+
+    border-right: 2px solid rgba(255, 208, 0, 0.3);
+
+    box-shadow: 5px 0 20px rgba(0,0,0,0.4);
+}
+
+/* ===== LOGO ===== */
+.sidebar .logo {
+    font-size: 22px;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #ffd000;
+    text-shadow: 0 0 10px rgba(255, 208, 0, 0.4);
+}
+
+/* ===== NAV ===== */
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ===== BOTONES ===== */
+.sidebar button {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid transparent;
+    color: white;
+
+    padding: 12px;
+    border-radius: 12px;
+
+    cursor: pointer;
+    font-size: 15px;
+
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+/* HOVER */
+.sidebar button:hover {
+    transform: translateX(5px) scale(1.03);
+    border: 1px solid #ffd000;
+    background: rgba(255, 140, 0, 0.25);
+    box-shadow: 0 0 10px rgba(255, 208, 0, 0.3);
+}
+
+/* ===== ACTIVO (IMPORTANTE) ===== */
+.sidebar button.active {
+    border: 1px solid #ffd000;
+    background: rgba(255, 208, 0, 0.25);
+    box-shadow: 0 0 10px rgba(255, 208, 0, 0.2);
+    transform: translateX(5px);
+}
+
+/* ===== CONTENIDO ===== */
+.main-content {
+    margin-left: 220px;
+    padding: 20px;
+}

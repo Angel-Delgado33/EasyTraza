@@ -1,0 +1,136 @@
+/* ===== SIDEBAR LAYOUT FIX ===== */
+.main-content {
+  margin-left: 220px;
+  padding: 20px;
+}
+
+/* ===== CONTENEDOR ===== */
+.container h1 {
+  margin-bottom: 20px;
+  font-size: 28px;
+  color: #ffd000;
+}
+
+/* ===== BOTÓN PRINCIPAL ===== */
+.btn-primary {
+  background: rgba(255, 140, 0, 0.25);
+  border: 1px solid #ffd000;
+  color: white;
+
+  padding: 10px 15px;
+  border-radius: 12px;
+
+  cursor: pointer;
+  margin-bottom: 20px;
+
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  transform: scale(1.05);
+  background: rgba(255, 208, 0, 0.2);
+}
+
+/* ===== TABLA ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+thead {
+  background: rgba(0,0,0,0.5);
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+th {
+  color: #ffd000;
+}
+
+td {
+  color: #fff;
+}
+
+/* ===== BOTÓN DELETE ===== */
+td button {
+  background: rgba(255, 0, 0, 0.3);
+  border: none;
+  color: white;
+
+  padding: 6px 10px;
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+td button:hover {
+  background: rgba(255, 0, 0, 0.6);
+}
+
+/* ===== MODAL ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-content {
+  background: #1a0f0a;
+  padding: 25px;
+  border-radius: 12px;
+
+  width: 350px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-content input,
+.modal-content textarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+
+  background: #2a1712;
+  color: white;
+}
+
+/* ===== BOTONES MODAL ===== */
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.btn-save {
+  background: #2f7d32;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.btn-cancel {
+  background: #444;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
