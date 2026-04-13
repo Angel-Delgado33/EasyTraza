@@ -2,9 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package entities;
+package copernic.cat.easytraza.entities;
 
-import enums.UsuariRol;
+import copernic.cat.easytraza.enums.UsuariRol;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -27,6 +27,15 @@ public class Usuari {
 
     @Enumerated(EnumType.STRING)
     private UsuariRol rol;
+
+    //constructor
+    public Usuari() {
+    }
+
+    public Usuari(String nombreCompleto, UsuariRol rol) {
+        this.nombreCompleto = nombreCompleto;
+        this.rol = rol;
+    }
 
     //getters i setters
     public Long getId() {
