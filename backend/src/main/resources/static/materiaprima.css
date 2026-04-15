@@ -4,18 +4,17 @@
   padding: 20px;
 }
 
-/* ===== TITULO ===== */
+/* ===== TÍTULO ===== */
 .container h1 {
   margin-bottom: 20px;
-  font-size: 28px;
   color: #ffd000;
+  font-size: 28px;
 }
 
 /* ===== BUSCADOR ===== */
 .search-box {
   width: 100%;
-  padding: 10px 12px;
-
+  padding: 10px;
   margin-bottom: 15px;
 
   border-radius: 10px;
@@ -31,16 +30,17 @@
   color: rgba(255,255,255,0.6);
 }
 
-/* ===== BOTÓN ===== */
+/* ===== BOTÓN PRINCIPAL ===== */
 .btn-primary {
-  background: rgba(255, 140, 0, 0.25);
-  border: 1px solid #ffd000;
-  color: white;
-
   padding: 10px 15px;
   border-radius: 12px;
 
+  border: 1px solid #ffd000;
+  background: rgba(255,140,0,0.25);
+
+  color: white;
   cursor: pointer;
+
   margin-bottom: 20px;
 
   transition: 0.3s;
@@ -63,30 +63,26 @@ table {
   overflow: hidden;
 }
 
-thead {
+/* HEADER */
+th {
+  padding: 12px;
+  color: #ffd000;
   background: rgba(0,0,0,0.5);
+  text-align: left;
 }
 
-th, td {
+/* CELDAS */
+td {
   padding: 12px;
-  text-align: left;
+  color: #fff;
   border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
-th {
-  color: #ffd000;
-}
-
-td {
-  color: #fff;
-}
-
-/* ===== DELETE ===== */
+/* ===== BOTONES ACCIONES ===== */
 td button {
-  background: rgba(255, 0, 0, 0.3);
-  border: none;
-  color: white;
+  margin-right: 5px;
 
+  border: none;
   padding: 6px 10px;
   border-radius: 8px;
 
@@ -94,7 +90,21 @@ td button {
   transition: 0.3s;
 }
 
-td button:hover {
+/* EDITAR */
+td button:first-child {
+  background: rgba(58, 123, 213, 0.6);
+}
+
+td button:first-child:hover {
+  background: rgba(58, 123, 213, 1);
+}
+
+/* DELETE */
+td button:last-child {
+  background: rgba(255, 0, 0, 0.3);
+}
+
+td button:last-child:hover {
   background: rgba(255, 0, 0, 0.6);
 }
 
@@ -107,14 +117,15 @@ td button:hover {
   display: flex;
   justify-content: center;
   align-items: center;
+
   z-index: 999;
 }
 
 .modal-content {
   background: #1a0f0a;
   padding: 25px;
-  border-radius: 12px;
 
+  border-radius: 12px;
   width: 350px;
 
   display: flex;
@@ -122,17 +133,27 @@ td button:hover {
   gap: 10px;
 }
 
+/* INPUTS */
 .modal-content input,
 .modal-content textarea {
   padding: 10px;
+
   border-radius: 8px;
   border: none;
 
   background: #2a1712;
   color: white;
+
+  outline: none;
 }
 
-/* ===== MODAL BUTTONS ===== */
+/* TEXTAREA */
+.modal-content textarea {
+  resize: none;
+  height: 80px;
+}
+
+/* ===== BOTONES MODAL ===== */
 .modal-actions {
   display: flex;
   justify-content: space-between;
@@ -141,16 +162,25 @@ td button:hover {
 
 .btn-save {
   background: #2f7d32;
-  color: white;
-  border: none;
   padding: 8px 12px;
   border-radius: 8px;
+  border: none;
+  color: white;
+  cursor: pointer;
 }
 
 .btn-cancel {
   background: #444;
-  color: white;
-  border: none;
   padding: 8px 12px;
   border-radius: 8px;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+/* ERRORES */
+.error {
+  color: #ff4d4d;
+  font-size: 12px;
+  display: block;
 }

@@ -2,7 +2,6 @@ const API = "http://localhost:8080/proveedores";
 
 let proveedoresOriginal = [];
 let editingId = null;
-
 /* ===== LOAD ===== */
 async function loadProveedores() {
   const res = await fetch(API);
@@ -83,6 +82,7 @@ function closeModal() {
   document.getElementById("direccion").value = "";
   document.getElementById("observaciones").value = "";
 
+  document.getElementById("errorNombre").textContent = "";
   document.getElementById("errorTelefono").textContent = "";
   document.getElementById("errorCorreo").textContent = "";
 
@@ -95,7 +95,7 @@ function closeModal() {
 /* ===== SAVE ===== */
 async function saveProveedor() {
 
-  const nombre = document.getElementById("nombre").value;
+  const nombre = document.getElementById("nombre").value.trim();
   const telefono = document.getElementById("telefono").value;
   const correo = document.getElementById("correo").value;
   const direccion = document.getElementById("direccion").value;
@@ -103,15 +103,26 @@ async function saveProveedor() {
 
   let valid = true;
 
+  /* limpiar errores */
+  document.getElementById("errorNombre").textContent = "";
   document.getElementById("errorTelefono").textContent = "";
   document.getElementById("errorCorreo").textContent = "";
 
+  /* ===== VALIDAR NOMBRE (NOT NULL) ===== */
+  if (!nombre) {
+    document.getElementById("errorNombre").textContent =
+      "El nombre es obligatorio";
+    valid = false;
+  }
+
+  /* ===== VALIDAR TELÉFONO ===== */
   if (!validarTelefono(telefono)) {
     document.getElementById("errorTelefono").textContent =
       "Teléfono debe tener 9 dígitos";
     valid = false;
   }
 
+  /* ===== VALIDAR CORREO ===== */
   if (!validarCorreo(correo)) {
     document.getElementById("errorCorreo").textContent =
       "Correo no válido";

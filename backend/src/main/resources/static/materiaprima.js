@@ -1,12 +1,11 @@
 const API = "http://localhost:8080/materias-primas";
 
 let materiasOriginal = [];
-
+let editingId = null;
 /* ===== LOAD ===== */
 async function loadMaterias() {
   const res = await fetch(API);
   materiasOriginal = await res.json();
-
   renderTable(materiasOriginal);
 }
 
@@ -21,6 +20,7 @@ function renderTable(data) {
         <td>${m.nombre}</td>
         <td>${m.descripcion}</td>
         <td>
+          <button onclick="editMateria(${m.id})">✏️</button>
           <button onclick="deleteMateria(${m.id})">🗑️</button>
         </td>
       </tr>
@@ -39,6 +39,21 @@ function filterMaterias() {
   renderTable(filtradas);
 }
 
+/* ===== EDIT ===== */
+function editMateria(id) {
+  const m = materiasOriginal.find(m => m.id === id);
+
+  document.getElementById("nombre").value = m.nombre;
+  document.getElementById("descripcion").value = m.descripcion;
+
+  document.getElementById("modalTitle").textContent = "Editar Materia Prima";
+  document.getElementById("btnSave").textContent = "Actualizar";
+
+  editingId = id;
+
+  openModal();
+}
+
 /* ===== MODAL ===== */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
@@ -46,20 +61,36 @@ function openModal() {
 
 function closeModal() {
   document.getElementById("modal").style.display = "none";
+
   document.getElementById("nombre").value = "";
   document.getElementById("descripcion").value = "";
+
+  document.getElementById("modalTitle").textContent = "Nueva Materia Prima";
+  document.getElementById("btnSave").textContent = "Guardar";
+
+  editingId = null;
 }
 
-/* ===== CREATE ===== */
+/* ===== SAVE ===== */
 async function saveMateria() {
   const nombre = document.getElementById("nombre").value;
   const descripcion = document.getElementById("descripcion").value;
 
-  await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nombre, descripcion })
-  });
+  const materia = { nombre, descripcion };
+
+  if (editingId) {
+    await fetch(`${API}/${editingId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(materia)
+    });
+  } else {
+    await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(materia)
+    });
+  }
 
   closeModal();
   loadMaterias();

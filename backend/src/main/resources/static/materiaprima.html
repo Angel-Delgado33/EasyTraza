@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="/sidebar.css">
   <script src="/sidebar.js" defer></script>
 
-  <!-- PÁGINA -->
+  <!-- ESTILO -->
   <link rel="stylesheet" href="/materiaprima.css">
+
+  <!-- JS -->
   <script src="/materiaprima.js" defer></script>
 </head>
 
@@ -23,10 +25,7 @@ fetch("/sidebar.html")
   .then(r => r.text())
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
-
-    requestAnimationFrame(() => {
-      setActivePage();
-    });
+    requestAnimationFrame(() => setActivePage());
   });
 </script>
 
@@ -37,7 +36,7 @@ fetch("/sidebar.html")
 
     <h1>📦 Materias Primas</h1>
 
-    <!-- 🔎 BUSCADOR -->
+    <!-- BUSCADOR -->
     <input
       type="text"
       id="searchInput"
@@ -46,10 +45,12 @@ fetch("/sidebar.html")
       class="search-box"
     />
 
+    <!-- BOTÓN NUEVO -->
     <button class="btn-primary" onclick="openModal()">
       + Nueva materia prima
     </button>
 
+    <!-- TABLA -->
     <table>
       <thead>
         <tr>
@@ -70,13 +71,13 @@ fetch("/sidebar.html")
 <div id="modal" class="modal" style="display:none;">
   <div class="modal-content">
 
-    <h2>Nueva Materia Prima</h2>
+    <h2 id="modalTitle">Nueva Materia Prima</h2>
 
     <input type="text" id="nombre" placeholder="Nombre">
     <textarea id="descripcion" placeholder="Descripción"></textarea>
 
     <div class="modal-actions">
-      <button class="btn-save" onclick="saveMateria()">Guardar</button>
+      <button class="btn-save" id="btnSave" onclick="saveMateria()">Guardar</button>
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
     </div>
 
