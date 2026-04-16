@@ -4,13 +4,17 @@
  */
 package copernic.cat.easytraza.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import copernic.cat.easytraza.enums.UsuariRol;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  *
@@ -23,21 +27,31 @@ public class Usuari {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El nombre es obligatorio")
     private String nombreCompleto;
+
+    @Column(unique = true)
+    @Email(message = "Email no válido")
+    @NotBlank(message = "El email es obligatorio")
+    private String email;
+
+    @JsonIgnore
+    @NotBlank(message = "La contraseña es obligatoria")
+    private String password;
 
     @Enumerated(EnumType.STRING)
     private UsuariRol rol;
 
-    //constructor
     public Usuari() {
     }
 
-    public Usuari(String nombreCompleto, UsuariRol rol) {
+    public Usuari(String nombreCompleto, String email, String password, UsuariRol rol) {
         this.nombreCompleto = nombreCompleto;
+        this.email = email;
+        this.password = password;
         this.rol = rol;
     }
 
-    //getters i setters
     public Long getId() {
         return id;
     }
@@ -54,6 +68,22 @@ public class Usuari {
         this.nombreCompleto = nombreCompleto;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     public UsuariRol getRol() {
         return rol;
     }
@@ -61,5 +91,4 @@ public class Usuari {
     public void setRol(UsuariRol rol) {
         this.rol = rol;
     }
-
 }

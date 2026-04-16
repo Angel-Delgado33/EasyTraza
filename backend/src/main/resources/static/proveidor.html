@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proveedores</title>
+
+  <!-- PROTECCIÓN -->
+  <script>
+    if (!localStorage.getItem("token")) {
+        window.location.href = "/login.html";
+    }
+  </script>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/proveidor.css">
+
+  <script src="/sidebar.js" defer></script>
+  <script src="/proveidor.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+
+    if (typeof initSidebar === "function") initSidebar();
+    if (typeof setActivePage === "function") setActivePage();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1>🏢 Proveedores</h1>
+
+    <input type="text"
+           id="searchInput"
+           placeholder="🔎 Buscar proveedor..."
+           onkeyup="filterProveedores()"
+           class="search-box">
+
+    <button class="btn-primary" onclick="openModal()">
+      + Nuevo proveedor
+    </button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Dirección</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaProveedores"></tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal" style="display:none;">
+  <div class="modal-content">
+
+    <h2 id="modalTitle">Nuevo proveedor</h2>
+
+    <input type="text" id="nombre" placeholder="Nombre">
+    <small id="errorNombre" class="error"></small>
+
+    <input type="text" id="telefono" placeholder="Teléfono">
+    <small id="errorTelefono" class="error"></small>
+
+    <input type="text" id="correo" placeholder="Correo">
+    <small id="errorCorreo" class="error"></small>
+
+    <input type="text" id="direccion" placeholder="Dirección">
+
+    <textarea id="observaciones" placeholder="Observaciones"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn-save" id="btnSave" onclick="saveProveedor()">Guardar</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
