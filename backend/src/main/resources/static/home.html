@@ -5,7 +5,6 @@
     <title>Home</title>
 
     <link rel="stylesheet" href="/sidebar.css">
-    <script src="/sidebar.js" defer></script>
 
     <style>
         body {
@@ -17,19 +16,29 @@
 
 <body>
 
+<!-- PROTECCIÓN DE RUTA -->
+<script>
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/login.html";
+}
+</script>
+
 <!-- SIDEBAR -->
 <div id="sidebar-container"></div>
 
+<!-- JS SIDEBAR -->
+<script src="/sidebar.js"></script>
+
 <script>
-    fetch("/sidebar.html")
+fetch("/sidebar.html")
   .then(r => r.text())
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
 
-    // 🔥 CLAVE: esperar a que el DOM se pinte
-    requestAnimationFrame(() => {
-        setActivePage();
-    });
+    // 🔥 INICIALIZAR DESPUÉS DE INSERTAR
+    initSidebar();
   });
 </script>
 

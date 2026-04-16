@@ -1,15 +1,53 @@
-const API = "http://localhost:8080/materias-primas";
+const API = "/api/materias-primas";
 
 let materiasOriginal = [];
 let editingId = null;
-/* ===== LOAD ===== */
-async function loadMaterias() {
-  const res = await fetch(API);
-  materiasOriginal = await res.json();
-  renderTable(materiasOriginal);
+
+/* =========================
+   TOKEN HELPER
+========================= */
+function getToken() {
+  return localStorage.getItem("token");
 }
 
-/* ===== RENDER ===== */
+/* =========================
+   HEADERS HELPER
+========================= */
+function authHeaders() {
+  const token = getToken();
+
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { "Authorization": "Bearer " + token } : {})
+  };
+}
+
+/* =========================
+   LOAD
+========================= */
+async function loadMaterias() {
+
+  try {
+    const res = await fetch(API, {
+      headers: authHeaders()
+    });
+
+    if (!res.ok) {
+      console.error("Error cargando materias:", res.status);
+      return;
+    }
+
+    materiasOriginal = await res.json();
+    renderTable(materiasOriginal);
+
+  } catch (err) {
+    console.error("Error de red:", err);
+  }
+}
+
+/* =========================
+   RENDER
+========================= */
 function renderTable(data) {
   const tbody = document.getElementById("tablaMaterias");
   tbody.innerHTML = "";
@@ -28,7 +66,9 @@ function renderTable(data) {
   });
 }
 
-/* ===== SEARCH ===== */
+/* =========================
+   SEARCH
+========================= */
 function filterMaterias() {
   const value = document.getElementById("searchInput").value.toLowerCase();
 
@@ -39,9 +79,12 @@ function filterMaterias() {
   renderTable(filtradas);
 }
 
-/* ===== EDIT ===== */
+/* =========================
+   EDIT
+========================= */
 function editMateria(id) {
-  const m = materiasOriginal.find(m => m.id === id);
+  const m = materiasOriginal.find(x => x.id === id);
+  if (!m) return;
 
   document.getElementById("nombre").value = m.nombre;
   document.getElementById("descripcion").value = m.descripcion;
@@ -50,11 +93,12 @@ function editMateria(id) {
   document.getElementById("btnSave").textContent = "Actualizar";
 
   editingId = id;
-
   openModal();
 }
 
-/* ===== MODAL ===== */
+/* =========================
+   MODAL
+========================= */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
 }
@@ -71,36 +115,72 @@ function closeModal() {
   editingId = null;
 }
 
-/* ===== SAVE ===== */
+/* =========================
+   SAVE (POST / PUT)
+========================= */
 async function saveMateria() {
-  const nombre = document.getElementById("nombre").value;
-  const descripcion = document.getElementById("descripcion").value;
 
-  const materia = { nombre, descripcion };
+  const materia = {
+    nombre: document.getElementById("nombre").value,
+    descripcion: document.getElementById("descripcion").value
+  };
 
-  if (editingId) {
-    await fetch(`${API}/${editingId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(materia)
-    });
-  } else {
-    await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(materia)
-    });
+  const headers = authHeaders();
+
+  let res;
+
+  try {
+    if (editingId) {
+      res = await fetch(`${API}/${editingId}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(materia)
+      });
+    } else {
+      res = await fetch(API, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(materia)
+      });
+    }
+
+    if (!res.ok) {
+      console.error("Error guardando materia:", res.status);
+      return;
+    }
+
+    closeModal();
+    loadMaterias();
+
+  } catch (err) {
+    console.error("Error de red:", err);
   }
-
-  closeModal();
-  loadMaterias();
 }
 
-/* ===== DELETE ===== */
+/* =========================
+   DELETE
+========================= */
 async function deleteMateria(id) {
-  await fetch(`${API}/${id}`, { method: "DELETE" });
-  loadMaterias();
+
+  try {
+    const res = await fetch(`${API}/${id}`, {
+      method: "DELETE",
+      headers: authHeaders()
+    });
+
+    if (!res.ok) {
+      console.error("Error eliminando materia:", res.status);
+      return;
+    }
+
+    loadMaterias();
+
+  } catch (err) {
+    console.error("Error de red:", err);
+  }
 }
 
-/* ===== INIT ===== */
+/* =========================
+   INIT
+========================= */
 loadMaterias();

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @author angel
  */
 @RestController
-@RequestMapping("/proveedores")
+@RequestMapping("/api/proveedores")
 @CrossOrigin(origins = "*")
 public class ProveidorController {
 

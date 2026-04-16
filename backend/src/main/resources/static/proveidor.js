@@ -1,15 +1,45 @@
-const API = "http://localhost:8080/proveedores";
+const API = "/api/proveedores";
 
 let proveedoresOriginal = [];
 let editingId = null;
-/* ===== LOAD ===== */
+
+/* =========================
+   TOKEN + HEADERS
+========================= */
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function authHeaders() {
+  const token = getToken();
+
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { "Authorization": "Bearer " + token } : {})
+  };
+}
+
+/* =========================
+   LOAD
+========================= */
 async function loadProveedores() {
-  const res = await fetch(API);
+
+  const res = await fetch(API, {
+    headers: authHeaders()
+  });
+
+  if (!res.ok) {
+    console.error("Error cargando proveedores:", res.status);
+    return;
+  }
+
   proveedoresOriginal = await res.json();
   renderTable(proveedoresOriginal);
 }
 
-/* ===== RENDER ===== */
+/* =========================
+   RENDER
+========================= */
 function renderTable(data) {
   const tbody = document.getElementById("tablaProveedores");
   tbody.innerHTML = "";
@@ -30,7 +60,9 @@ function renderTable(data) {
   });
 }
 
-/* ===== SEARCH ===== */
+/* =========================
+   SEARCH
+========================= */
 function filterProveedores() {
   const value = document.getElementById("searchInput").value.toLowerCase();
 
@@ -41,7 +73,9 @@ function filterProveedores() {
   renderTable(filtrados);
 }
 
-/* ===== VALIDACIONES ===== */
+/* =========================
+   VALIDACIONES
+========================= */
 function validarTelefono(tel) {
   return /^[0-9]{9}$/.test(tel);
 }
@@ -50,9 +84,12 @@ function validarCorreo(correo) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 }
 
-/* ===== EDIT ===== */
+/* =========================
+   EDIT
+========================= */
 function editProveedor(id) {
-  const p = proveedoresOriginal.find(p => p.id === id);
+  const p = proveedoresOriginal.find(x => x.id === id);
+  if (!p) return;
 
   document.getElementById("nombre").value = p.nombre;
   document.getElementById("telefono").value = p.telefono;
@@ -68,7 +105,9 @@ function editProveedor(id) {
   openModal();
 }
 
-/* ===== MODAL ===== */
+/* =========================
+   MODAL
+========================= */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
 }
@@ -92,7 +131,9 @@ function closeModal() {
   editingId = null;
 }
 
-/* ===== SAVE ===== */
+/* =========================
+   SAVE
+========================= */
 async function saveProveedor() {
 
   const nombre = document.getElementById("nombre").value.trim();
@@ -103,29 +144,22 @@ async function saveProveedor() {
 
   let valid = true;
 
-  /* limpiar errores */
   document.getElementById("errorNombre").textContent = "";
   document.getElementById("errorTelefono").textContent = "";
   document.getElementById("errorCorreo").textContent = "";
 
-  /* ===== VALIDAR NOMBRE (NOT NULL) ===== */
   if (!nombre) {
-    document.getElementById("errorNombre").textContent =
-      "El nombre es obligatorio";
+    document.getElementById("errorNombre").textContent = "El nombre es obligatorio";
     valid = false;
   }
 
-  /* ===== VALIDAR TELÉFONO ===== */
   if (!validarTelefono(telefono)) {
-    document.getElementById("errorTelefono").textContent =
-      "Teléfono debe tener 9 dígitos";
+    document.getElementById("errorTelefono").textContent = "Teléfono debe tener 9 dígitos";
     valid = false;
   }
 
-  /* ===== VALIDAR CORREO ===== */
   if (!validarCorreo(correo)) {
-    document.getElementById("errorCorreo").textContent =
-      "Correo no válido";
+    document.getElementById("errorCorreo").textContent = "Correo no válido";
     valid = false;
   }
 
@@ -139,29 +173,52 @@ async function saveProveedor() {
     observaciones
   };
 
+  const headers = authHeaders();
+
+  let res;
+
   if (editingId) {
-    await fetch(`${API}/${editingId}`, {
+    res = await fetch(`${API}/${editingId}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(proveedor)
     });
   } else {
-    await fetch(API, {
+    res = await fetch(API, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(proveedor)
     });
+  }
+
+  if (!res.ok) {
+    console.error("Error guardando proveedor:", res.status);
+    return;
   }
 
   closeModal();
   loadProveedores();
 }
 
-/* ===== DELETE ===== */
+/* =========================
+   DELETE
+========================= */
 async function deleteProveedor(id) {
-  await fetch(`${API}/${id}`, { method: "DELETE" });
+
+  const res = await fetch(`${API}/${id}`, {
+    method: "DELETE",
+    headers: authHeaders()
+  });
+
+  if (!res.ok) {
+    console.error("Error eliminando proveedor:", res.status);
+    return;
+  }
+
   loadProveedores();
 }
 
-/* ===== INIT ===== */
+/* =========================
+   INIT
+========================= */
 loadProveedores();

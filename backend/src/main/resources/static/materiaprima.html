@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <title>Materias Primas</title>
 
-  <!-- SIDEBAR -->
-  <link rel="stylesheet" href="/sidebar.css">
-  <script src="/sidebar.js" defer></script>
+  <!-- PROTECCIÓN -->
+  <script>
+    if (!localStorage.getItem("token")) {
+        window.location.href = "/login.html";
+    }
+  </script>
 
-  <!-- ESTILO -->
+  <link rel="stylesheet" href="/sidebar.css">
   <link rel="stylesheet" href="/materiaprima.css">
 
-  <!-- JS -->
+  <script src="/sidebar.js" defer></script>
   <script src="/materiaprima.js" defer></script>
 </head>
 
@@ -25,7 +28,14 @@ fetch("/sidebar.html")
   .then(r => r.text())
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
-    requestAnimationFrame(() => setActivePage());
+
+    if (typeof initSidebar === "function") {
+        initSidebar();
+    }
+
+    if (typeof setActivePage === "function") {
+        setActivePage();
+    }
   });
 </script>
 
@@ -36,7 +46,6 @@ fetch("/sidebar.html")
 
     <h1>📦 Materias Primas</h1>
 
-    <!-- BUSCADOR -->
     <input
       type="text"
       id="searchInput"
@@ -45,12 +54,10 @@ fetch("/sidebar.html")
       class="search-box"
     />
 
-    <!-- BOTÓN NUEVO -->
     <button class="btn-primary" onclick="openModal()">
       + Nueva materia prima
     </button>
 
-    <!-- TABLA -->
     <table>
       <thead>
         <tr>

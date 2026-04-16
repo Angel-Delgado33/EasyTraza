@@ -4,10 +4,17 @@
   <meta charset="UTF-8">
   <title>Proveedores</title>
 
-  <link rel="stylesheet" href="/sidebar.css">
-  <script src="/sidebar.js" defer></script>
+  <!-- PROTECCIÓN -->
+  <script>
+    if (!localStorage.getItem("token")) {
+        window.location.href = "/login.html";
+    }
+  </script>
 
+  <link rel="stylesheet" href="/sidebar.css">
   <link rel="stylesheet" href="/proveidor.css">
+
+  <script src="/sidebar.js" defer></script>
   <script src="/proveidor.js" defer></script>
 </head>
 
@@ -20,7 +27,9 @@ fetch("/sidebar.html")
   .then(r => r.text())
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
-    requestAnimationFrame(() => setActivePage());
+
+    if (typeof initSidebar === "function") initSidebar();
+    if (typeof setActivePage === "function") setActivePage();
   });
 </script>
 
@@ -29,9 +38,15 @@ fetch("/sidebar.html")
 
     <h1>🏢 Proveedores</h1>
 
-    <input type="text" id="searchInput" placeholder="🔎 Buscar proveedor..." onkeyup="filterProveedores()" class="search-box">
+    <input type="text"
+           id="searchInput"
+           placeholder="🔎 Buscar proveedor..."
+           onkeyup="filterProveedores()"
+           class="search-box">
 
-    <button class="btn-primary" onclick="openModal()">+ Nuevo proveedor</button>
+    <button class="btn-primary" onclick="openModal()">
+      + Nuevo proveedor
+    </button>
 
     <table>
       <thead>

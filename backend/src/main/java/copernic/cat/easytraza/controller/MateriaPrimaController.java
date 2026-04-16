@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @author angel
  */
 @RestController
-@RequestMapping("/materias-primas")
+@RequestMapping("/api/materias-primas")
 @CrossOrigin(origins = "*")
 public class MateriaPrimaController {
 
