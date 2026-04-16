@@ -132,3 +132,14 @@ input, select {
     margin-top: 10px;
     padding: 8px;
 }
+.delete-mode-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 18px;
+    background: #ff8c00;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}

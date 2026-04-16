@@ -1,39 +1,46 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Home</title>
-    </head>
-    <body>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
 
-        <h1 id="welcome">Cargando...</h1>
+    <link rel="stylesheet" href="/sidebar.css">
 
-        <button onclick="logout()">Cerrar sesión</button>
+    <style>
+        body {
+            margin: 0;
+            background: #0f0a08;
+        }
+    </style>
+</head>
 
-        <script>
-            // 🔹 Obtener usuario del localStorage
-            const user = JSON.parse(localStorage.getItem("usuario"));
+<body>
 
-            // 🔹 Si no hay usuario, volver al login
-            if (!user) {
-                window.location.href = "login.html";
-            }
+<!-- PROTECCIÓN DE RUTA -->
+<script>
+const token = localStorage.getItem("token");
 
-            // 🔹 Mostrar mensaje de bienvenida
-            document.getElementById("welcome").textContent =
-                    "Bienvenido " + user.nombreCompleto + " (" + user.rol + ")";
+if (!token) {
+    window.location.href = "/login.html";
+}
+</script>
 
-            // 🔹 Logout
-            function logout() {
-                localStorage.removeItem("usuario");
-                window.location.href = "login.html";
-            }
-        </script>
+<!-- SIDEBAR -->
+<div id="sidebar-container"></div>
 
-    </body>
+<!-- JS SIDEBAR -->
+<script src="/sidebar.js"></script>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+
+    // 🔥 INICIALIZAR DESPUÉS DE INSERTAR
+    initSidebar();
+  });
+</script>
+
+</body>
 </html>
