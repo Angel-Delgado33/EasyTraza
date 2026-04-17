@@ -5,7 +5,22 @@ let editingId = null;
 let deleteTargetId = null;
 
 /* =========================
- TOKEN
+   TOASTS
+========================= */
+function showToast(message, type = "success") {
+  const container = document.getElementById("toast-container");
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* =========================
+   TOKEN
 ========================= */
 function getToken() {
   return localStorage.getItem("token");
@@ -19,18 +34,22 @@ function authHeaders() {
 }
 
 /* =========================
- LOAD
+   LOAD
 ========================= */
 async function loadMaterias() {
   const res = await fetch(API, { headers: authHeaders() });
-  if (!res.ok) return;
+
+  if (!res.ok) {
+    showToast("Error cargando materias primas", "error");
+    return;
+  }
 
   materiasOriginal = await res.json();
   renderTable(materiasOriginal);
 }
 
 /* =========================
- RENDER
+   RENDER
 ========================= */
 function renderTable(data) {
   const tbody = document.getElementById("tablaMaterias");
@@ -51,7 +70,7 @@ function renderTable(data) {
 }
 
 /* =========================
- MODAL BASIC
+   MODAL BASIC
 ========================= */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
@@ -69,7 +88,7 @@ function closeModal() {
 }
 
 /* =========================
- EDIT
+   EDIT
 ========================= */
 function editMateria(id) {
   const m = materiasOriginal.find(x => x.id === id);
@@ -83,7 +102,7 @@ function editMateria(id) {
 }
 
 /* =========================
- SAVE
+   SAVE (CON TOAST)
 ========================= */
 async function saveMateria() {
 
@@ -101,10 +120,12 @@ async function saveMateria() {
     return;
   }
 
+  const isEdit = !!editingId;
+
   const res = await fetch(
-    editingId ? `${API}/${editingId}` : API,
+    isEdit ? `${API}/${editingId}` : API,
     {
-      method: editingId ? "PUT" : "POST",
+      method: isEdit ? "PUT" : "POST",
       headers: authHeaders(),
       body: JSON.stringify({ nombre, descripcion })
     }
@@ -126,10 +147,16 @@ async function saveMateria() {
 
   closeModal();
   loadMaterias();
+
+  // 🔥 TOAST
+  showToast(
+    isEdit ? "Materia prima actualizada" : "Materia prima creada",
+    "success"
+  );
 }
 
 /* =========================
- DELETE MODAL
+   DELETE MODAL
 ========================= */
 function openDeleteModal(id) {
   const materia = materiasOriginal.find(m => m.id === id);
@@ -149,12 +176,11 @@ function closeConfirm() {
 }
 
 /* =========================
- DELETE BUTTON (SEGURO)
+   DELETE BUTTON (CON TOAST)
 ========================= */
 document.addEventListener("DOMContentLoaded", () => {
 
   const btn = document.getElementById("confirmDeleteBtn");
-
   if (!btn) return;
 
   btn.onclick = async () => {
@@ -167,14 +193,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!res.ok) {
-      alert("Error al eliminar");
+      showToast("Error al eliminar materia prima", "error");
       return;
     }
 
     closeConfirm();
     loadMaterias();
+
+    // 🔥 TOAST
+    showToast("Materia prima eliminada", "success");
   };
 });
 
-/* INIT */
+/* =========================
+   INIT
+========================= */
 loadMaterias();
