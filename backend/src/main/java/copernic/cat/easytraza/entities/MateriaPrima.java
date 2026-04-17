@@ -20,7 +20,8 @@ public class MateriaPrima {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    
+    @Column(unique = true)
     private String nombre;
 
     @Column(length = 255)

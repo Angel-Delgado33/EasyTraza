@@ -33,43 +33,39 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+protected void doFilterInternal(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        FilterChain filterChain
+) throws ServletException, IOException {
 
-        String path = request.getRequestURI();
+    String path = request.getServletPath();
 
-        if (!path.startsWith("/api/")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+    String authHeader = request.getHeader("Authorization");
 
-        String authHeader = request.getHeader("Authorization");
+    if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+        String token = authHeader.substring(7);
+        String email = jwtService.extractEmail(token);
 
-            String token = authHeader.substring(7);
-            String email = jwtService.extractEmail(token);
+        if (email != null) {
 
-            if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            Usuari user = repo.findByEmail(email).orElse(null);
 
-                Usuari user = repo.findByEmail(email).orElse(null);
+            if (user != null && jwtService.isTokenValid(token, user.getEmail())) {
 
-                if (user != null && jwtService.isTokenValid(token, user.getEmail())) {
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(
+                                user.getEmail(),
+                                null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + user.getRol().name()))
+                        );
 
-                    UsernamePasswordAuthenticationToken auth
-                            = new UsernamePasswordAuthenticationToken(
-                                    user.getEmail(),
-                                    null,
-                                    List.of(new SimpleGrantedAuthority("ROLE_" + user.getRol().name()))
-                            );
-
-                    SecurityContextHolder.getContext().setAuthentication(auth);
-                }
+                SecurityContextHolder.getContext().setAuthentication(auth);
             }
         }
-
-        filterChain.doFilter(request, response);
     }
+
+    filterChain.doFilter(request, response);
+}
 }

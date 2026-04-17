@@ -16,6 +16,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  *
@@ -52,31 +54,49 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        http
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authProvider())
-                .authorizeHttpRequests(auth -> auth
-                // 🔓 AUTH
-                .requestMatchers("/auth/**").permitAll()
-                // 🔓 FRONTEND
-                .requestMatchers(
-                        "/auth/**",
-                        "/*.html",
-                        "/*.js",
-                        "/*.css",
-                        "/favicon.ico",
-                        "/images/**"
-                ).permitAll()
-                // 🔐 API PROTEGIDA
-                .requestMatchers("/api/**").authenticated()
-                // fallback
-                .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+    http
+        .csrf(csrf -> csrf.disable())
+        .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authenticationProvider(authProvider())
+        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+        .authorizeHttpRequests(auth -> auth
 
-        return http.build();
+            // 🔓 preflight
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+            // 🔓 auth endpoints
+            .requestMatchers("/auth/**").permitAll()
+
+            // 🔓 frontend
+            .requestMatchers(
+                "/*.html",
+                "/*.js",
+                "/*.css",
+                "/favicon.ico",
+                "/images/**"
+            ).permitAll()
+
+            // 🔥 API PROTEGIDA
+            .requestMatchers("/api/**").authenticated()
+
+            // 🔥 fallback final
+            .anyRequest().permitAll()
+        );
+
+    return http.build();
+}
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**")
+                        .allowedOrigins("*")
+                        .allowedMethods("*")
+                        .allowedHeaders("*");
+            }
+        };
     }
 }
