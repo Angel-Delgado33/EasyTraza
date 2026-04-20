@@ -92,5 +92,22 @@ fetch("/sidebar.html")
   </div>
 </div>
 
+<!-- TOASTS -->
+<div id="toast-container"></div>
+
+<!-- MODAL CONFIRM DELETE -->
+<div id="confirmModal" class="modal" style="display:none;">
+  <div class="modal-content">
+
+    <h3>⚠️ Confirmar eliminación</h3>
+    <p id="confirmText">¿Seguro que quieres eliminar este proveedor?</p>
+
+    <div class="modal-actions">
+      <button class="btn-delete" id="confirmDeleteBtn">Eliminar</button>
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+    </div>
+
+  </div>
+</div>
 </body>
 </html>

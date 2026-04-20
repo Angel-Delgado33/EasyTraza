@@ -4,7 +4,10 @@
  */
 package copernic.cat.easytraza.controller;
 
+import copernic.cat.easytraza.dtos.UsuariAdminDto;
 import copernic.cat.easytraza.dtos.UsuariCardDto;
+import copernic.cat.easytraza.dtos.UsuariCreateDto;
+import copernic.cat.easytraza.dtos.UsuariUpdateDto;
 import copernic.cat.easytraza.entities.Usuari;
 import copernic.cat.easytraza.repository.UsuariRepository;
 import copernic.cat.easytraza.service.UsuariService;
@@ -29,45 +32,44 @@ public class UsuariController {
     @Autowired
     private UsuariService service;
 
-    @Autowired
-    private UsuariRepository repo;
-
-    private Usuari getCurrentUser() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        return repo.findByEmail(email).orElseThrow();
-    }
-
     @GetMapping
-    public List<UsuariCardDto> getAll() {
+    public List<UsuariAdminDto> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Usuari> getById(@PathVariable Long id) {
-        Usuari u = service.getById(id);
-        if (u == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(u);
+        return ResponseEntity.ok(service.getById(id));
     }
 
     @PostMapping
-    public ResponseEntity<Usuari> create(@RequestBody Usuari u) {
-        Usuari currentUser = getCurrentUser();
-        return ResponseEntity.status(201).body(service.save(u, currentUser));
+    public ResponseEntity<Usuari> create(@Valid @RequestBody UsuariCreateDto dto) {
+
+        Usuari u = new Usuari();
+        u.setNombreCompleto(dto.getNombreCompleto());
+        u.setEmail(dto.getEmail());
+        u.setPassword(dto.getPassword());
+        u.setRol(dto.getRol());
+
+        return ResponseEntity.status(201).body(service.create(u));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Usuari> update(@PathVariable Long id, @RequestBody Usuari u) {
-        u.setId(id);
-        Usuari currentUser = getCurrentUser();
-        return ResponseEntity.ok(service.save(u, currentUser));
+    public ResponseEntity<Usuari> update(
+            @PathVariable Long id,
+            @RequestBody UsuariUpdateDto dto) {
+
+        return ResponseEntity.ok(service.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        Usuari currentUser = getCurrentUser();
-        service.delete(id, currentUser);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        service.delete(id, email);
+
         return ResponseEntity.ok().build();
     }
 }
