@@ -114,3 +114,46 @@ td button:last-child {
   font-size: 12px;
   display: block;
 }
+/* TOASTS */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.toast {
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  color: white;
+  animation: fadeIn 0.3s ease;
+}
+
+.toast.success { background: #2f7d32; }
+.toast.error { background: #b33a3a; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* CONFIRM MODAL */
+#confirmModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.btn-delete {
+  background: #b33a3a;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
