@@ -4,10 +4,9 @@
   <meta charset="UTF-8">
   <title>Materias Primas</title>
 
-  <!-- PROTECCIÓN -->
   <script>
     if (!localStorage.getItem("token")) {
-        window.location.href = "/login.html";
+      window.location.href = "/login.html";
     }
   </script>
 
@@ -20,7 +19,6 @@
 
 <body>
 
-<!-- SIDEBAR -->
 <div id="sidebar-container"></div>
 
 <script>
@@ -29,19 +27,14 @@ fetch("/sidebar.html")
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
 
-    if (typeof initSidebar === "function") {
-        initSidebar();
-    }
-
-    if (typeof setActivePage === "function") {
-        setActivePage();
-    }
+    if (typeof initSidebar === "function") initSidebar();
+    if (typeof setActivePage === "function") setActivePage();
   });
 </script>
 
-<!-- CONTENIDO -->
-<div class="main-content">
+<div id="toast-container" class="toast-container"></div>
 
+<div class="main-content">
   <div class="container">
 
     <h1>📦 Materias Primas</h1>
@@ -66,26 +59,43 @@ fetch("/sidebar.html")
           <th>Acciones</th>
         </tr>
       </thead>
-
       <tbody id="tablaMaterias"></tbody>
     </table>
 
   </div>
-
 </div>
 
-<!-- MODAL -->
+<!-- MODAL CRUD -->
 <div id="modal" class="modal" style="display:none;">
   <div class="modal-content">
 
     <h2 id="modalTitle">Nueva Materia Prima</h2>
 
     <input type="text" id="nombre" placeholder="Nombre">
+    <small id="errorNombre" class="error"></small>
+
     <textarea id="descripcion" placeholder="Descripción"></textarea>
+
+    <small id="errorGeneral" class="error"></small>
 
     <div class="modal-actions">
       <button class="btn-save" id="btnSave" onclick="saveMateria()">Guardar</button>
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL CONFIRM DELETE -->
+<div id="confirmModal" class="modal" style="display:none;">
+  <div class="modal-content">
+
+    <h3>⚠️ Confirmar eliminación</h3>
+    <p id="confirmText">¿Seguro que quieres eliminar esta materia prima?</p>
+
+    <div class="modal-actions">
+      <button class="btn-delete" id="confirmDeleteBtn">Eliminar</button>
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
     </div>
 
   </div>

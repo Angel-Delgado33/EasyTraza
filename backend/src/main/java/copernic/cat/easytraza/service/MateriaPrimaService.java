@@ -7,7 +7,10 @@ package copernic.cat.easytraza.service;
 import copernic.cat.easytraza.entities.MateriaPrima;
 import copernic.cat.easytraza.repository.MateriaPrimaRepository;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  *
@@ -26,7 +29,30 @@ public class MateriaPrimaService {
         return repo.findAll();
     }
 
+    /* =========================
+       SAVE (CREATE + UPDATE)
+    ========================= */
     public MateriaPrima save(MateriaPrima m) {
+
+        if (m.getNombre() == null || m.getNombre().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "EMPTY_NAME"
+            );
+        }
+
+        Optional<MateriaPrima> existing = repo.findByNombre(m.getNombre());
+
+        if (existing.isPresent()) {
+            if (m.getId() == null || !existing.get().getId().equals(m.getId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "DUPLICATE_NAME"
+                );
+
+            }
+        }
+
         return repo.save(m);
     }
 

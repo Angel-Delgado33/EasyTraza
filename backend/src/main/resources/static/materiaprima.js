@@ -2,23 +2,34 @@ const API = "/api/materias-primas";
 
 let materiasOriginal = [];
 let editingId = null;
+let deleteTargetId = null;
 
 /* =========================
-   TOKEN HELPER
+   TOASTS
+========================= */
+function showToast(message, type = "success") {
+  const container = document.getElementById("toast-container");
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* =========================
+   TOKEN
 ========================= */
 function getToken() {
   return localStorage.getItem("token");
 }
 
-/* =========================
-   HEADERS HELPER
-========================= */
 function authHeaders() {
-  const token = getToken();
-
   return {
     "Content-Type": "application/json",
-    ...(token ? { "Authorization": "Bearer " + token } : {})
+    "Authorization": "Bearer " + getToken()
   };
 }
 
@@ -26,23 +37,15 @@ function authHeaders() {
    LOAD
 ========================= */
 async function loadMaterias() {
+  const res = await fetch(API, { headers: authHeaders() });
 
-  try {
-    const res = await fetch(API, {
-      headers: authHeaders()
-    });
-
-    if (!res.ok) {
-      console.error("Error cargando materias:", res.status);
-      return;
-    }
-
-    materiasOriginal = await res.json();
-    renderTable(materiasOriginal);
-
-  } catch (err) {
-    console.error("Error de red:", err);
+  if (!res.ok) {
+    showToast("Error cargando materias primas", "error");
+    return;
   }
+
+  materiasOriginal = await res.json();
+  renderTable(materiasOriginal);
 }
 
 /* =========================
@@ -56,10 +59,10 @@ function renderTable(data) {
     tbody.innerHTML += `
       <tr>
         <td>${m.nombre}</td>
-        <td>${m.descripcion}</td>
+        <td>${m.descripcion || ""}</td>
         <td>
           <button onclick="editMateria(${m.id})">✏️</button>
-          <button onclick="deleteMateria(${m.id})">🗑️</button>
+          <button onclick="openDeleteModal(${m.id})">🗑️</button>
         </td>
       </tr>
     `;
@@ -67,37 +70,7 @@ function renderTable(data) {
 }
 
 /* =========================
-   SEARCH
-========================= */
-function filterMaterias() {
-  const value = document.getElementById("searchInput").value.toLowerCase();
-
-  const filtradas = materiasOriginal.filter(m =>
-    m.nombre.toLowerCase().includes(value)
-  );
-
-  renderTable(filtradas);
-}
-
-/* =========================
-   EDIT
-========================= */
-function editMateria(id) {
-  const m = materiasOriginal.find(x => x.id === id);
-  if (!m) return;
-
-  document.getElementById("nombre").value = m.nombre;
-  document.getElementById("descripcion").value = m.descripcion;
-
-  document.getElementById("modalTitle").textContent = "Editar Materia Prima";
-  document.getElementById("btnSave").textContent = "Actualizar";
-
-  editingId = id;
-  openModal();
-}
-
-/* =========================
-   MODAL
+   MODAL BASIC
 ========================= */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
@@ -108,77 +81,129 @@ function closeModal() {
 
   document.getElementById("nombre").value = "";
   document.getElementById("descripcion").value = "";
-
-  document.getElementById("modalTitle").textContent = "Nueva Materia Prima";
-  document.getElementById("btnSave").textContent = "Guardar";
+  document.getElementById("errorNombre").textContent = "";
+  document.getElementById("errorGeneral").textContent = "";
 
   editingId = null;
 }
 
 /* =========================
-   SAVE (POST / PUT)
+   EDIT
 ========================= */
-async function saveMateria() {
+function editMateria(id) {
+  const m = materiasOriginal.find(x => x.id === id);
+  if (!m) return;
 
-  const materia = {
-    nombre: document.getElementById("nombre").value,
-    descripcion: document.getElementById("descripcion").value
-  };
+  document.getElementById("nombre").value = m.nombre;
+  document.getElementById("descripcion").value = m.descripcion || "";
 
-  const headers = authHeaders();
-
-  let res;
-
-  try {
-    if (editingId) {
-      res = await fetch(`${API}/${editingId}`, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify(materia)
-      });
-    } else {
-      res = await fetch(API, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(materia)
-      });
-    }
-
-    if (!res.ok) {
-      console.error("Error guardando materia:", res.status);
-      return;
-    }
-
-    closeModal();
-    loadMaterias();
-
-  } catch (err) {
-    console.error("Error de red:", err);
-  }
+  editingId = id;
+  openModal();
 }
 
 /* =========================
-   DELETE
+   SAVE (CON TOAST)
 ========================= */
-async function deleteMateria(id) {
+async function saveMateria() {
 
-  try {
-    const res = await fetch(`${API}/${id}`, {
+  const nombre = document.getElementById("nombre").value.trim();
+  const descripcion = document.getElementById("descripcion").value.trim();
+
+  const errorNombre = document.getElementById("errorNombre");
+  const errorGeneral = document.getElementById("errorGeneral");
+
+  errorNombre.textContent = "";
+  errorGeneral.textContent = "";
+
+  if (!nombre) {
+    errorNombre.textContent = "El nombre es obligatorio";
+    return;
+  }
+
+  const isEdit = !!editingId;
+
+  const res = await fetch(
+    isEdit ? `${API}/${editingId}` : API,
+    {
+      method: isEdit ? "PUT" : "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ nombre, descripcion })
+    }
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+
+    if (text.includes("EMPTY_NAME")) {
+      errorNombre.textContent = "El nombre es obligatorio";
+    } else if (text.includes("DUPLICATE_NAME")) {
+      errorNombre.textContent = "Ya existe una materia prima con ese nombre";
+    } else {
+      errorGeneral.textContent = "Error al guardar la materia prima";
+    }
+
+    return;
+  }
+
+  closeModal();
+  loadMaterias();
+
+  // 🔥 TOAST
+  showToast(
+    isEdit ? "Materia prima actualizada" : "Materia prima creada",
+    "success"
+  );
+}
+
+/* =========================
+   DELETE MODAL
+========================= */
+function openDeleteModal(id) {
+  const materia = materiasOriginal.find(m => m.id === id);
+  if (!materia) return;
+
+  deleteTargetId = id;
+
+  document.getElementById("confirmText").innerText =
+    `¿Seguro que quieres eliminar "${materia.nombre}"?`;
+
+  document.getElementById("confirmModal").style.display = "flex";
+}
+
+function closeConfirm() {
+  document.getElementById("confirmModal").style.display = "none";
+  deleteTargetId = null;
+}
+
+/* =========================
+   DELETE BUTTON (CON TOAST)
+========================= */
+document.addEventListener("DOMContentLoaded", () => {
+
+  const btn = document.getElementById("confirmDeleteBtn");
+  if (!btn) return;
+
+  btn.onclick = async () => {
+
+    if (!deleteTargetId) return;
+
+    const res = await fetch(`${API}/${deleteTargetId}`, {
       method: "DELETE",
       headers: authHeaders()
     });
 
     if (!res.ok) {
-      console.error("Error eliminando materia:", res.status);
+      showToast("Error al eliminar materia prima", "error");
       return;
     }
 
+    closeConfirm();
     loadMaterias();
 
-  } catch (err) {
-    console.error("Error de red:", err);
-  }
-}
+    // 🔥 TOAST
+    showToast("Materia prima eliminada", "success");
+  };
+});
 
 /* =========================
    INIT

@@ -2,6 +2,22 @@ const API = "/api/proveedores";
 
 let proveedoresOriginal = [];
 let editingId = null;
+let deleteTargetId = null;
+
+/* =========================
+   TOASTS
+========================= */
+function showToast(message, type = "success") {
+  const container = document.getElementById("toast-container");
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 3000);
+}
 
 /* =========================
    TOKEN + HEADERS
@@ -23,13 +39,10 @@ function authHeaders() {
    LOAD
 ========================= */
 async function loadProveedores() {
-
-  const res = await fetch(API, {
-    headers: authHeaders()
-  });
+  const res = await fetch(API, { headers: authHeaders() });
 
   if (!res.ok) {
-    console.error("Error cargando proveedores:", res.status);
+    showToast("Error cargando proveedores", "error");
     return;
   }
 
@@ -53,7 +66,7 @@ function renderTable(data) {
         <td>${p.direccion}</td>
         <td>
           <button onclick="editProveedor(${p.id})">✏️</button>
-          <button onclick="deleteProveedor(${p.id})">🗑️</button>
+          <button onclick="openDeleteModal(${p.id})">🗑️</button>
         </td>
       </tr>
     `;
@@ -85,27 +98,6 @@ function validarCorreo(correo) {
 }
 
 /* =========================
-   EDIT
-========================= */
-function editProveedor(id) {
-  const p = proveedoresOriginal.find(x => x.id === id);
-  if (!p) return;
-
-  document.getElementById("nombre").value = p.nombre;
-  document.getElementById("telefono").value = p.telefono;
-  document.getElementById("correo").value = p.correo;
-  document.getElementById("direccion").value = p.direccion;
-  document.getElementById("observaciones").value = p.observaciones;
-
-  document.getElementById("modalTitle").textContent = "Editar proveedor";
-  document.getElementById("btnSave").textContent = "Actualizar";
-
-  editingId = id;
-
-  openModal();
-}
-
-/* =========================
    MODAL
 ========================= */
 function openModal() {
@@ -129,6 +121,26 @@ function closeModal() {
   document.getElementById("btnSave").textContent = "Guardar";
 
   editingId = null;
+}
+
+/* =========================
+   EDIT
+========================= */
+function editProveedor(id) {
+  const p = proveedoresOriginal.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById("nombre").value = p.nombre;
+  document.getElementById("telefono").value = p.telefono;
+  document.getElementById("correo").value = p.correo;
+  document.getElementById("direccion").value = p.direccion;
+  document.getElementById("observaciones").value = p.observaciones;
+
+  document.getElementById("modalTitle").textContent = "Editar proveedor";
+  document.getElementById("btnSave").textContent = "Actualizar";
+
+  editingId = id;
+  openModal();
 }
 
 /* =========================
@@ -165,58 +177,82 @@ async function saveProveedor() {
 
   if (!valid) return;
 
-  const proveedor = {
-    nombre,
-    telefono,
-    correo,
-    direccion,
-    observaciones
-  };
+  const proveedor = { nombre, telefono, correo, direccion, observaciones };
 
-  const headers = authHeaders();
+  const isEdit = !!editingId; // 👈 CLAVE
 
-  let res;
-
-  if (editingId) {
-    res = await fetch(`${API}/${editingId}`, {
-      method: "PUT",
-      headers,
+  const res = await fetch(
+    isEdit ? `${API}/${editingId}` : API,
+    {
+      method: isEdit ? "PUT" : "POST",
+      headers: authHeaders(),
       body: JSON.stringify(proveedor)
-    });
-  } else {
-    res = await fetch(API, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(proveedor)
-    });
-  }
+    }
+  );
 
   if (!res.ok) {
-    console.error("Error guardando proveedor:", res.status);
+    showToast("Error guardando proveedor", "error");
     return;
   }
 
   closeModal();
   loadProveedores();
+
+  showToast(
+    isEdit ? "Proveedor actualizado" : "Proveedor creado",
+    "success"
+  );
 }
 
 /* =========================
-   DELETE
+   DELETE MODAL
 ========================= */
-async function deleteProveedor(id) {
+function openDeleteModal(id) {
+  const proveedor = proveedoresOriginal.find(p => p.id === id);
+  if (!proveedor) return;
 
-  const res = await fetch(`${API}/${id}`, {
-    method: "DELETE",
-    headers: authHeaders()
-  });
+  deleteTargetId = id;
 
-  if (!res.ok) {
-    console.error("Error eliminando proveedor:", res.status);
-    return;
-  }
+  document.getElementById("confirmText").innerText =
+    `¿Seguro que quieres eliminar "${proveedor.nombre}"?`;
 
-  loadProveedores();
+  document.getElementById("confirmModal").style.display = "flex";
 }
+
+function closeConfirm() {
+  document.getElementById("confirmModal").style.display = "none";
+  deleteTargetId = null;
+}
+
+/* =========================
+   DELETE CONFIRMADO
+========================= */
+document.addEventListener("DOMContentLoaded", () => {
+
+  const btn = document.getElementById("confirmDeleteBtn");
+
+  if (!btn) return;
+
+  btn.onclick = async () => {
+
+    if (!deleteTargetId) return;
+
+    const res = await fetch(`${API}/${deleteTargetId}`, {
+      method: "DELETE",
+      headers: authHeaders()
+    });
+
+    if (!res.ok) {
+      showToast("Error al eliminar proveedor", "error");
+      return;
+    }
+
+    closeConfirm();
+    loadProveedores();
+
+    showToast("Proveedor eliminado", "success");
+  };
+});
 
 /* =========================
    INIT
