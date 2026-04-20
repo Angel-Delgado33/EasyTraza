@@ -39,5 +39,6 @@ function setActivePage() {
 
     if (path.includes("home")) buttons[0]?.classList.add("active");
     if (path.includes("materiaprima")) buttons[1]?.classList.add("active");
-    if (path.includes("proveidor")) buttons[2]?.classList.add("active");
+    if (path.includes("productofinal")) buttons[2]?.classList.add("active");
+    if (path.includes("proveidor")) buttons[3]?.classList.add("active");
 }
