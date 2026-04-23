@@ -4,9 +4,7 @@ let proveedoresOriginal = [];
 let editingId = null;
 let deleteTargetId = null;
 
-/* =========================
-   TOASTS
-========================= */
+/* ================= TOASTS ================= */
 function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");
 
@@ -19,25 +17,19 @@ function showToast(message, type = "success") {
   setTimeout(() => toast.remove(), 3000);
 }
 
-/* =========================
-   TOKEN + HEADERS
-========================= */
+/* ================= HEADERS ================= */
 function getToken() {
   return localStorage.getItem("token");
 }
 
 function authHeaders() {
-  const token = getToken();
-
   return {
     "Content-Type": "application/json",
-    ...(token ? { "Authorization": "Bearer " + token } : {})
+    ...(getToken() ? { "Authorization": "Bearer " + getToken() } : {})
   };
 }
 
-/* =========================
-   LOAD
-========================= */
+/* ================= LOAD ================= */
 async function loadProveedores() {
   const res = await fetch(API, { headers: authHeaders() });
 
@@ -50,9 +42,7 @@ async function loadProveedores() {
   renderTable(proveedoresOriginal);
 }
 
-/* =========================
-   RENDER
-========================= */
+/* ================= RENDER ================= */
 function renderTable(data) {
   const tbody = document.getElementById("tablaProveedores");
   tbody.innerHTML = "";
@@ -61,6 +51,7 @@ function renderTable(data) {
     tbody.innerHTML += `
       <tr>
         <td>${p.nombre}</td>
+        <td>${p.documentoFiscal}</td>
         <td>${p.telefono}</td>
         <td>${p.correo}</td>
         <td>${p.direccion}</td>
@@ -73,33 +64,19 @@ function renderTable(data) {
   });
 }
 
-/* =========================
-   SEARCH
-========================= */
+/* ================= SEARCH ================= */
 function filterProveedores() {
   const value = document.getElementById("searchInput").value.toLowerCase();
 
   const filtrados = proveedoresOriginal.filter(p =>
-    p.nombre.toLowerCase().includes(value)
+    p.nombre.toLowerCase().includes(value) ||
+    (p.documentoFiscal || "").toLowerCase().includes(value)
   );
 
   renderTable(filtrados);
 }
 
-/* =========================
-   VALIDACIONES
-========================= */
-function validarTelefono(tel) {
-  return /^[0-9]{9}$/.test(tel);
-}
-
-function validarCorreo(correo) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
-}
-
-/* =========================
-   MODAL
-========================= */
+/* ================= MODAL ================= */
 function openModal() {
   document.getElementById("modal").style.display = "flex";
 }
@@ -107,114 +84,115 @@ function openModal() {
 function closeModal() {
   document.getElementById("modal").style.display = "none";
 
-  document.getElementById("nombre").value = "";
-  document.getElementById("telefono").value = "";
-  document.getElementById("correo").value = "";
-  document.getElementById("direccion").value = "";
-  document.getElementById("observaciones").value = "";
-
-  document.getElementById("errorNombre").textContent = "";
-  document.getElementById("errorTelefono").textContent = "";
-  document.getElementById("errorCorreo").textContent = "";
-
-  document.getElementById("modalTitle").textContent = "Nuevo proveedor";
-  document.getElementById("btnSave").textContent = "Guardar";
+  ["nombre","documentoFiscal","telefono","correo","direccion","observaciones"]
+    .forEach(id => document.getElementById(id).value = "");
 
   editingId = null;
 }
 
-/* =========================
-   EDIT
-========================= */
+/* ================= EDIT ================= */
 function editProveedor(id) {
   const p = proveedoresOriginal.find(x => x.id === id);
   if (!p) return;
 
-  document.getElementById("nombre").value = p.nombre;
-  document.getElementById("telefono").value = p.telefono;
-  document.getElementById("correo").value = p.correo;
-  document.getElementById("direccion").value = p.direccion;
-  document.getElementById("observaciones").value = p.observaciones;
-
-  document.getElementById("modalTitle").textContent = "Editar proveedor";
-  document.getElementById("btnSave").textContent = "Actualizar";
+  nombre.value = p.nombre;
+  documentoFiscal.value = p.documentoFiscal;
+  telefono.value = p.telefono;
+  correo.value = p.correo;
+  direccion.value = p.direccion;
+  observaciones.value = p.observaciones;
 
   editingId = id;
+
+  document.getElementById("modalTitle").innerText = "Editar proveedor";
+  document.getElementById("btnSave").innerText = "Actualizar";
+
   openModal();
 }
 
-/* =========================
-   SAVE
-========================= */
+/* ================= VALIDACIONES ================= */
+function validarTelefono(t) {
+  return /^[0-9]{9}$/.test(t);
+}
+
+function validarDocumento(d) {
+  return /^[0-9A-Z]{8,12}$/.test(d);
+}
+
+function validarCorreo(c) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+}
+
+/* ================= SAVE ================= */
 async function saveProveedor() {
 
   const nombre = document.getElementById("nombre").value.trim();
-  const telefono = document.getElementById("telefono").value;
-  const correo = document.getElementById("correo").value;
-  const direccion = document.getElementById("direccion").value;
-  const observaciones = document.getElementById("observaciones").value;
+  const documentoFiscal = document.getElementById("documentoFiscal").value.trim();
+  const telefono = document.getElementById("telefono").value.trim();
+  const correo = document.getElementById("correo").value.trim();
+  const direccion = document.getElementById("direccion").value.trim();
+  const observaciones = document.getElementById("observaciones").value.trim();
 
   let valid = true;
 
-  document.getElementById("errorNombre").textContent = "";
-  document.getElementById("errorTelefono").textContent = "";
-  document.getElementById("errorCorreo").textContent = "";
-
   if (!nombre) {
-    document.getElementById("errorNombre").textContent = "El nombre es obligatorio";
+    showToast("Nombre obligatorio", "error");
+    valid = false;
+  }
+
+  if (!validarDocumento(documentoFiscal)) {
+    showToast("CIF/DNI inválido", "error");
     valid = false;
   }
 
   if (!validarTelefono(telefono)) {
-    document.getElementById("errorTelefono").textContent = "Teléfono debe tener 9 dígitos";
+    showToast("Teléfono inválido", "error");
     valid = false;
   }
 
   if (!validarCorreo(correo)) {
-    document.getElementById("errorCorreo").textContent = "Correo no válido";
+    showToast("Correo inválido", "error");
     valid = false;
   }
 
   if (!valid) return;
 
-  const proveedor = { nombre, telefono, correo, direccion, observaciones };
-
-  const isEdit = !!editingId; // 👈 CLAVE
+  const proveedor = {
+    nombre,
+    documentoFiscal,
+    telefono,
+    correo,
+    direccion,
+    observaciones
+  };
 
   const res = await fetch(
-    isEdit ? `${API}/${editingId}` : API,
+    editingId ? `${API}/${editingId}` : API,
     {
-      method: isEdit ? "PUT" : "POST",
+      method: editingId ? "PUT" : "POST",
       headers: authHeaders(),
       body: JSON.stringify(proveedor)
     }
   );
 
   if (!res.ok) {
-    showToast("Error guardando proveedor", "error");
+    showToast("Error guardando", "error");
     return;
   }
 
+  showToast(editingId ? "Actualizado" : "Creado", "success");
   closeModal();
   loadProveedores();
-
-  showToast(
-    isEdit ? "Proveedor actualizado" : "Proveedor creado",
-    "success"
-  );
 }
 
-/* =========================
-   DELETE MODAL
-========================= */
+/* ================= DELETE ================= */
 function openDeleteModal(id) {
-  const proveedor = proveedoresOriginal.find(p => p.id === id);
-  if (!proveedor) return;
+  const p = proveedoresOriginal.find(x => x.id === id);
 
   deleteTargetId = id;
 
   document.getElementById("confirmText").innerText =
-    `¿Seguro que quieres eliminar "${proveedor.nombre}"?`;
+    `¿Eliminar proveedor "${p.nombre}"?`;
 
   document.getElementById("confirmModal").style.display = "flex";
 }
@@ -224,18 +202,9 @@ function closeConfirm() {
   deleteTargetId = null;
 }
 
-/* =========================
-   DELETE CONFIRMADO
-========================= */
 document.addEventListener("DOMContentLoaded", () => {
 
-  const btn = document.getElementById("confirmDeleteBtn");
-
-  if (!btn) return;
-
-  btn.onclick = async () => {
-
-    if (!deleteTargetId) return;
+  document.getElementById("confirmDeleteBtn").onclick = async () => {
 
     const res = await fetch(`${API}/${deleteTargetId}`, {
       method: "DELETE",
@@ -243,18 +212,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!res.ok) {
-      showToast("Error al eliminar proveedor", "error");
+      showToast("Error eliminando", "error");
       return;
     }
 
+    showToast("Eliminado correctamente", "success");
     closeConfirm();
     loadProveedores();
-
-    showToast("Proveedor eliminado", "success");
   };
 });
 
-/* =========================
-   INIT
-========================= */
+/* ================= INIT ================= */
 loadProveedores();

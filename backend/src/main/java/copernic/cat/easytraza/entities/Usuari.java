@@ -91,4 +91,5 @@ public class Usuari {
     public void setRol(UsuariRol rol) {
         this.rol = rol;
     }
+    
 }
