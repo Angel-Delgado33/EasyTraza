@@ -59,4 +59,27 @@ public class MateriaPrimaService {
     public void delete(Long id) {
         repo.deleteById(id);
     }
+
+    public Optional<MateriaPrima> findByNombre(String nombre) {
+        return repo.findByNombreIgnoreCaseContaining(nombre);
+    }
+
+    private String normalizar(String s) {
+        return s == null ? ""
+                : s.toLowerCase()
+                        .replaceAll("[^a-z0-9 ]", "")
+                        .replaceAll("\\s+", " ")
+                        .trim();
+    }
+
+    public Optional<MateriaPrima> findBestMatch(String nombreOCR) {
+
+        String normalizadoOCR = normalizar(nombreOCR);
+
+        return repo.findAll().stream()
+                .filter(m -> normalizar(m.getNombre()).equals(normalizadoOCR)
+                || normalizar(m.getNombre()).contains(normalizadoOCR)
+                || normalizadoOCR.contains(normalizar(m.getNombre())))
+                .findFirst();
+    }
 }

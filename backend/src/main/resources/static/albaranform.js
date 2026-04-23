@@ -1,6 +1,7 @@
 const API = "/api/albaranes";
 const API_PROV = "/api/proveedores";
 const API_MP = "/api/materias-primas";
+const API_OCR = "/api/ocr/albaran/parse";
 
 let lots = [];
 let materias = [];
@@ -50,7 +51,7 @@ function aplicarModo() {
   }
 }
 
-/* ================= LOAD ================= */
+/* ================= PROVEEDORES ================= */
 async function cargarProveedores() {
   const r = await fetch(API_PROV, { headers: headers() });
   const data = await r.json();
@@ -59,33 +60,82 @@ async function cargarProveedores() {
   s.innerHTML = `<option value="">Seleccionar</option>`;
 
   data.forEach(p => {
-    s.innerHTML += `<option value="${p.id}">${p.nom || p.nombre}</option>`;
+    s.innerHTML += `<option value="${p.id}">${p.nombre}</option>`;
   });
 }
 
+/* ================= MATERIAS ================= */
 async function cargarMaterias() {
   const r = await fetch(API_MP, { headers: headers() });
   materias = await r.json();
 }
 
+/* ================= CARGAR ALBARÁN ================= */
 function cargarAlbara(id) {
 
   fetch(`${API}/${id}`, { headers: headers() })
     .then(r => r.json())
     .then(d => {
 
-      document.getElementById("numeroAlbara").value = d.numeroAlbara;
-      document.getElementById("dataEntrada").value = d.dataEntrada;
-      document.getElementById("proveidor").value = d.proveidorId;
+      numeroAlbara.value = d.numeroAlbara;
+      dataEntrada.value = d.dataEntrada;
+      proveidor.value = d.proveidorId;
 
-      // 🔥 NUEVO: mostrar creador
-      document.getElementById("creatPerNom").value = d.creatPerNom || "-";
+      creatPerNom.value = d.creatPerNom || "-";
 
       lots = d.lots || [];
       renderLotes();
     });
 }
 
+/* ================= OCR ================= */
+async function procesarOCR() {
+
+  const fileInput = document.getElementById("ocrFile");
+
+  if (!fileInput.files.length) {
+    showToast("Selecciona una imagen", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  try {
+    const res = await fetch(API_OCR, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + getToken()
+      },
+      body: formData
+    });
+
+    if (!res.ok) throw new Error();
+
+    const data = await res.json();
+
+    // 🔥 AUTORRELLENO
+    if (data.numeroAlbara)
+      numeroAlbara.value = data.numeroAlbara;
+
+    if (data.dataEntrada)
+      dataEntrada.value = data.dataEntrada;
+
+    if (data.proveidorId)
+      proveidor.value = data.proveidorId;
+
+    // 🔥 AQUI ESTABA EL PROBLEMA
+    if (data.lots && data.lots.length > 0) {
+      lots = data.lots;
+      renderLotes();
+    }
+
+    showToast("OCR procesado correctamente");
+
+  } catch (e) {
+    showToast("Error en OCR", "error");
+  }
+}
 /* ================= LOTES ================= */
 function addLote() {
   lots.push({
@@ -133,7 +183,7 @@ function renderLotes() {
           <option value="ACABADO">Acabado</option>
         </select>
 
-        <button class="btn-delete" onclick="removeLote(${i})">✖</button>
+        <button onclick="removeLote(${i})">✖</button>
 
       </div>
     `;
@@ -148,7 +198,7 @@ function removeLote(i){
 /* ================= VALIDAR ================= */
 function validar(){
 
-  if(!document.getElementById("numeroAlbara").value){
+  if(!numeroAlbara.value){
     showToast("Número obligatorio","error");
     return false;
   }
@@ -179,7 +229,6 @@ function guardarAlbara(){
     body: JSON.stringify(dto)
   })
   .then(r=>{
-
     if(!r.ok) throw new Error();
 
     showToast("Guardado correcto");
