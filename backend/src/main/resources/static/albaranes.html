@@ -30,8 +30,7 @@ fetch("/sidebar.html")
     <h1>📦 Albaranes de proveedor</h1>
 
     <div style="display:flex; gap:10px;">
-      <button class="btn-primary"
-              onclick="window.location.href='/albaranform.html'">
+      <button class="btn-primary" onclick="window.location.href='/albaranform.html'">
         + Nuevo albarán
       </button>
     </div>
@@ -49,6 +48,21 @@ fetch("/sidebar.html")
       <tbody id="tablaAlbaranes"></tbody>
     </table>
 
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toast-container"></div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirm-container">
+  <div class="confirm-box">
+    <p id="confirm-text">¿Seguro que quieres eliminar?</p>
+
+    <div class="confirm-actions">
+      <button id="confirm-yes">Eliminar</button>
+      <button id="confirm-no">Cancelar</button>
+    </div>
   </div>
 </div>
 

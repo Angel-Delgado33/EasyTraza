@@ -1,5 +1,8 @@
 const API = "/api/albaranes";
 
+let deleteTargetId = null;
+
+/* ================= AUTH ================= */
 function getToken() {
   return localStorage.getItem("token");
 }
@@ -11,15 +14,17 @@ function headers() {
   };
 }
 
-window.onload = cargarAlbaranes;
+/* ================= INIT ================= */
+window.onload = () => {
+  cargarAlbaranes();
+  initConfirmModal();
+};
 
+/* ================= LISTAR ================= */
 function cargarAlbaranes() {
 
   fetch(API, { headers: headers() })
-    .then(r => {
-      if (!r.ok) throw new Error();
-      return r.json();
-    })
+    .then(r => r.json())
     .then(data => {
 
       const tbody = document.getElementById("tablaAlbaranes");
@@ -41,32 +46,86 @@ function cargarAlbaranes() {
         `;
       });
     })
-    .catch(() => alert("Error cargando albaranes"));
+    .catch(() => showToast("Error cargando albaranes", "error"));
 }
 
+/* ================= ACCIONES ================= */
 function ver(id) {
-  window.location.href = "/albarandetail.html?id=" + id;
+  window.location.href = "/albaranform.html?id=" + id + "&view=true";
 }
 
 function editar(id) {
   window.location.href = "/albaranform.html?id=" + id;
 }
 
+/* ================= DELETE (abre modal) ================= */
 function eliminar(id) {
 
-  if (!confirm("¿Seguro que quieres eliminar este albarán?")) return;
+  deleteTargetId = id;
 
-  fetch(`${API}/${id}`, {
-    method: "DELETE",
-    headers: headers()
-  })
-    .then(r => {
-      if (!r.ok) throw new Error();
-      cargarAlbaranes();
-    })
-    .catch(() => alert("Error eliminando"));
+  document.getElementById("confirm-text").innerText =
+    `¿Eliminar albarán ${id}?`;
+
+  document.getElementById("confirm-container").style.display = "flex";
 }
 
+/* ================= CONFIRM MODAL ================= */
+function initConfirmModal() {
+
+  const modal = document.getElementById("confirm-container");
+  const yes = document.getElementById("confirm-yes");
+  const no = document.getElementById("confirm-no");
+
+  yes.addEventListener("click", () => {
+
+    if (!deleteTargetId) return;
+
+    fetch(`${API}/${deleteTargetId}`, {
+      method: "DELETE",
+      headers: headers()
+    })
+    .then(r => {
+      if (!r.ok) throw new Error();
+
+      showToast("Albarán eliminado", "success");
+
+      modal.style.display = "none";
+      deleteTargetId = null;
+
+      cargarAlbaranes();
+    })
+    .catch(() => showToast("Error eliminando", "error"));
+  });
+
+  no.addEventListener("click", () => {
+    modal.style.display = "none";
+    deleteTargetId = null;
+  });
+
+  // cerrar click fuera
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+      deleteTargetId = null;
+    }
+  });
+}
+
+/* ================= TOASTS ================= */
+function showToast(message, type = "success") {
+
+  const container = document.getElementById("toast-container");
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* ================= FECHA ================= */
 function formatearFecha(f) {
   if (!f) return "-";
   return new Date(f).toLocaleDateString("es-ES");

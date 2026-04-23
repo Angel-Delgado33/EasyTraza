@@ -7,7 +7,9 @@ let materias = [];
 
 const urlParams = new URLSearchParams(window.location.search);
 const albaraId = urlParams.get("id");
+const isView = urlParams.get("view") === "true";
 
+/* ================= TOKEN ================= */
 function getToken() {
     return localStorage.getItem("token");
 }
@@ -19,55 +21,113 @@ function headers() {
     };
 }
 
+/* ================= TOASTS ================= */
+function showToast(message, type = "success") {
+
+    const container = document.getElementById("toast-container");
+
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.innerText = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 3000);
+}
+
+/* ================= ERRORES ================= */
+function setError(inputId, message) {
+
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    input.classList.add("input-error");
+
+    let error = input.nextElementSibling;
+
+    if (!error || !error.classList.contains("error")) {
+        error = document.createElement("span");
+        error.className = "error";
+        input.parentNode.appendChild(error);
+    }
+
+    error.innerText = message;
+}
+
+function clearErrors() {
+    document.querySelectorAll(".error").forEach(e => e.remove());
+    document.querySelectorAll(".input-error").forEach(i => i.classList.remove("input-error"));
+}
+
+/* ================= INIT ================= */
 window.onload = async () => {
 
     await cargarMaterias();
     await cargarProveedores();
 
-    if (albaraId) {
-        cargarAlbara(albaraId);
-    }
+    setTitulo();
+
+    if (albaraId) cargarAlbara(albaraId);
+    else aplicarModoVisualizacion();
 };
 
+function setTitulo() {
+    const t = document.getElementById("titulo");
+
+    if (isView) t.innerText = "👁 Ver Albarán";
+    else if (albaraId) t.innerText = "✏️ Editar Albarán";
+    else t.innerText = "➕ Nuevo Albarán";
+}
+
+/* ================= LOAD ================= */
 async function cargarProveedores() {
-    const res = await fetch(API_PROV, {headers: headers()});
+    const res = await fetch(API_PROV, { headers: headers() });
     const data = await res.json();
 
     const select = document.getElementById("proveidor");
     select.innerHTML = `<option value="">Seleccionar</option>`;
 
     data.forEach(p => {
-        select.innerHTML += `
-      <option value="${p.id}">
-        ${p.nom || p.nombre}
-      </option>
-    `;
+        select.innerHTML += `<option value="${p.id}">${p.nom || p.nombre}</option>`;
     });
 }
 
 async function cargarMaterias() {
-    const res = await fetch(API_MP, {headers: headers()});
+    const res = await fetch(API_MP, { headers: headers() });
     materias = await res.json();
 }
 
 function cargarAlbara(id) {
+    fetch(`${API}/${id}`, { headers: headers() })
+        .then(r => r.json())
+        .then(data => {
 
-    fetch(`${API}/${id}`, {headers: headers()})
-            .then(r => r.json())
-            .then(data => {
+            document.getElementById("numeroAlbara").value = data.numeroAlbara;
+            document.getElementById("dataEntrada").value = data.dataEntrada;
+            document.getElementById("proveidor").value = data.proveidorId;
 
-                document.getElementById("numeroAlbara").value = data.numeroAlbara;
-                document.getElementById("dataEntrada").value = data.dataEntrada;
+            lots = data.lots || [];
 
-                lots = data.lots || [];
-
-                document.getElementById("proveidor").value = data.proveidorId;
-
-                renderLotes();
-            });
+            renderLotes();
+            aplicarModoVisualizacion();
+        });
 }
 
+/* ================= VIEW MODE ================= */
+function aplicarModoVisualizacion() {
+    if (!isView) return;
+
+    document.getElementById("numeroAlbara").disabled = true;
+    document.getElementById("dataEntrada").disabled = true;
+    document.getElementById("proveidor").disabled = true;
+
+    document.getElementById("btnGuardar").style.display = "none";
+    document.getElementById("btnAddLote").style.display = "none";
+}
+
+/* ================= LOTES ================= */
 function addLote() {
+
     lots.push({
         loteCodigo: "",
         materiaPrimaId: "",
@@ -86,43 +146,53 @@ function renderLotes() {
 
     lots.forEach((l, i) => {
 
-        container.innerHTML += `
-      <div class="lote-row">
+        if (isView) {
 
-        <input placeholder="Código lote"
-          value="${l.loteCodigo || ""}"
-          onchange="lots[${i}].loteCodigo=this.value">
+            container.innerHTML += `
+                <div class="lote-row">
+                    <div><b>Código:</b> ${l.loteCodigo || "-"}</div>
+                    <div><b>Materia:</b> ${getNombreMateria(l.materiaPrimaId)}</div>
+                    <div><b>Fecha:</b> ${l.dataConsumPreferent || "-"}</div>
+                    <div><b>Cantidad:</b> ${l.quantitat || "-"}</div>
+                    <div><b>Estado:</b> ${l.estat || "-"}</div>
+                </div>
+            `;
 
-        <select onchange="lots[${i}].materiaPrimaId=this.value">
-          <option value="">Materia</option>
-          ${materias.map(m => `
-            <option value="${m.id}" ${m.id == l.materiaPrimaId ? "selected" : ""}>
-              ${m.nombre}
-            </option>
-          `).join("")}
-        </select>
+        } else {
 
-        <input type="date"
-          value="${l.dataConsumPreferent || ""}"
-          onchange="lots[${i}].dataConsumPreferent=this.value">
+            container.innerHTML += `
+                <div class="lote-row">
 
-        <input placeholder="Cantidad"
-          value="${l.quantitat || ""}"
-          onchange="lots[${i}].quantitat=this.value">
-        <div class="form-group">
-        
-  <label>Estado</label>
-  <select onchange="lots[${i}].estat=this.value">
-    <option value="DISPONIBLE" ${l.estat === "DISPONIBLE" ? "selected" : ""}>Disponible</option>
-    <option value="ABIERTO" ${l.estat === "ABIERTO" ? "selected" : ""}>Abierto</option>
-    <option value="ACABADO" ${l.estat === "ACABADO" ? "selected" : ""}>Acabado</option>
-  </select>
-</div>
+                    <input value="${l.loteCodigo || ""}"
+                      onchange="lots[${i}].loteCodigo=this.value">
 
-        <button onclick="removeLote(${i})">X</button>
+                    <select onchange="lots[${i}].materiaPrimaId=this.value">
+                      <option value="">Materia</option>
+                      ${materias.map(m => `
+                        <option value="${m.id}" ${m.id == l.materiaPrimaId ? "selected" : ""}>
+                          ${m.nombre}
+                        </option>
+                      `).join("")}
+                    </select>
 
-      </div>
-    `;
+                    <input type="date"
+                      value="${l.dataConsumPreferent || ""}"
+                      onchange="lots[${i}].dataConsumPreferent=this.value">
+
+                    <input value="${l.quantitat || ""}"
+                      onchange="lots[${i}].quantitat=this.value">
+
+                    <select onchange="lots[${i}].estat=this.value">
+                      <option value="DISPONIBLE" ${l.estat === "DISPONIBLE" ? "selected" : ""}>Disponible</option>
+                      <option value="ABIERTO" ${l.estat === "ABIERTO" ? "selected" : ""}>Abierto</option>
+                      <option value="ACABADO" ${l.estat === "ACABADO" ? "selected" : ""}>Acabado</option>
+                    </select>
+
+                    <button class="btn-remove-lote" onclick="removeLote(${i})">✖</button>
+
+                </div>
+            `;
+        }
     });
 }
 
@@ -131,20 +201,69 @@ function removeLote(i) {
     renderLotes();
 }
 
+function getNombreMateria(id) {
+    const m = materias.find(x => x.id == id);
+    return m ? m.nombre : "-";
+}
+
+/* ================= VALIDACIÓN ================= */
+function validarAlbara() {
+
+    clearErrors();
+    let valid = true;
+
+    const numero = document.getElementById("numeroAlbara").value.trim();
+    const fecha = document.getElementById("dataEntrada").value;
+    const proveedor = document.getElementById("proveidor").value;
+
+    if (!numero) {
+        setError("numeroAlbara", "Campo obligatorio");
+        valid = false;
+    }
+
+    if (!fecha) {
+        setError("dataEntrada", "Campo obligatorio");
+        valid = false;
+    }
+
+    if (!proveedor) {
+        setError("proveidor", "Selecciona proveedor");
+        valid = false;
+    }
+
+    if (lots.length === 0) {
+        showToast("Añade al menos un lote", "error");
+        valid = false;
+    }
+
+    lots.forEach((l, i) => {
+
+        if (!l.loteCodigo)
+            showToast(`Lote ${i+1}: código obligatorio`, "error");
+
+        if (!l.materiaPrimaId)
+            showToast(`Lote ${i+1}: materia obligatoria`, "error");
+
+        if (!l.dataConsumPreferent)
+            showToast(`Lote ${i+1}: fecha obligatoria`, "error");
+
+        if (!l.quantitat)
+            showToast(`Lote ${i+1}: cantidad obligatoria`, "error");
+    });
+
+    return valid;
+}
+
+/* ================= GUARDAR ================= */
 function guardarAlbara() {
+
+    if (!validarAlbara()) return;
 
     const dto = {
         numeroAlbara: document.getElementById("numeroAlbara").value,
         dataEntrada: document.getElementById("dataEntrada").value,
         proveidorId: document.getElementById("proveidor").value,
-        lots: lots.map(l => ({
-                loteId: l.loteId || null,
-                loteCodigo: l.loteCodigo,
-                materiaPrimaId: l.materiaPrimaId,
-                estat: l.estat || "DISPONIBLE",
-                dataConsumPreferent: l.dataConsumPreferent,
-                quantitat: l.quantitat
-            }))
+        lots: lots
     };
 
     const isEdit = !!albaraId;
@@ -154,17 +273,18 @@ function guardarAlbara() {
         headers: headers(),
         body: JSON.stringify(dto)
     })
-            .then(r => {
-                if (!r.ok)
-                    return r.text().then(t => {
-                        throw new Error(t);
-                    });
+    .then(async r => {
 
-                alert(isEdit ? "Albarán actualizado" : "Albarán creado");
-                window.location.href = "/albaranes.html";
-            })
-            .catch(err => {
-                console.error(err);
-                alert("Error guardando albarán (revisa consola)");
-            });
+        if (!r.ok) throw new Error(await r.text());
+
+        showToast("Guardado correctamente", "success");
+
+        setTimeout(() => {
+            window.location.href = "/albaranes.html";
+        }, 1200);
+    })
+    .catch(err => {
+        console.error(err);
+        showToast("Error al guardar", "error");
+    });
 }

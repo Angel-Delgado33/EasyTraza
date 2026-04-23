@@ -35,10 +35,13 @@ function setActivePage() {
     const path = window.location.pathname.toLowerCase();
     const buttons = document.querySelectorAll(".sidebar button");
 
-    buttons.forEach(btn => btn.classList.remove("active"));
+    buttons.forEach(btn => {
+        btn.classList.remove("active");
 
-    if (path.includes("home")) buttons[0]?.classList.add("active");
-    if (path.includes("materiaprima")) buttons[1]?.classList.add("active");
-    if (path.includes("productofinal")) buttons[2]?.classList.add("active");
-    if (path.includes("proveidor")) buttons[3]?.classList.add("active");
+        const route = btn.dataset.route;
+
+        if (route && path.includes(route)) {
+            btn.classList.add("active");
+        }
+    });
 }

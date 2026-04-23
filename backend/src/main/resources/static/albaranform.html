@@ -27,23 +27,18 @@ fetch("/sidebar.html")
 <div class="main-content">
   <div class="container">
 
-    <h1>➕ Albarán</h1>
+    <h1 id="titulo">➕ Albarán</h1>
 
-    <!-- NÚMERO ALBARÁN -->
     <div class="form-group">
       <label>Número albarán</label>
       <input id="numeroAlbara" type="text">
     </div>
 
-    <!-- PROVEEDOR -->
     <div class="form-group">
       <label>Proveedor</label>
-      <select id="proveidor">
-        <option value="">Seleccionar</option>
-      </select>
+      <select id="proveidor"></select>
     </div>
 
-    <!-- FECHA -->
     <div class="form-group">
       <label>Fecha</label>
       <input type="date" id="dataEntrada">
@@ -51,30 +46,26 @@ fetch("/sidebar.html")
 
     <hr>
 
-    <!-- BOTÓN AÑADIR LOTE -->
-    <button class="btn-primary" onclick="addLote()" type="button">
+    <button id="btnAddLote" class="btn-primary" onclick="addLote()" type="button">
       + Añadir lote
     </button>
 
-    <!-- LISTA LOTES -->
     <div id="lotesContainer" class="lotes-container"></div>
 
-    <!-- ACCIONES -->
     <div class="modal-actions">
-
-      <button class="btn-save" onclick="guardarAlbara()">
+      <button id="btnGuardar" class="btn-save" onclick="guardarAlbara()">
         Guardar
       </button>
 
-      <button class="btn-cancel"
-              onclick="window.location.href='/albaranes.html'">
-        Cancelar
+      <button class="btn-cancel" onclick="window.location.href='/albaranes.html'">
+        Volver
       </button>
-
     </div>
 
   </div>
 </div>
+
+<div id="toast-container"></div>
 
 </body>
 </html>
