@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -29,6 +29,15 @@ fetch("/sidebar.html")
 
     <h1 id="titulo">Albarán</h1>
 
+    <!-- OCR UPLOAD -->
+    <div class="form-group">
+      <label>📷 Importar albarán (OCR)</label>
+      <input type="file" id="ocrFile" accept="image/*">
+      <button class="btn-primary" onclick="procesarOCR()">Procesar OCR</button>
+    </div>
+
+    <hr>
+
     <!-- NUMERO -->
     <div class="form-group">
       <label>Número albarán</label>
@@ -41,7 +50,7 @@ fetch("/sidebar.html")
       <select id="proveidor"></select>
     </div>
 
-    <!-- 🔥 NUEVO: CREADO POR (SOLO LECTURA) -->
+    <!-- CREADO POR -->
     <div class="form-group">
       <label>Creado por</label>
       <input id="creatPerNom" disabled>
@@ -66,8 +75,7 @@ fetch("/sidebar.html")
         Guardar
       </button>
 
-      <button class="btn-cancel"
-              onclick="window.location.href='/albaranes.html'">
+      <button class="btn-cancel" onclick="window.location.href='/albaranes.html'">
         Volver
       </button>
     </div>

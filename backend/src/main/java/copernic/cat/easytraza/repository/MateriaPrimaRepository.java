@@ -14,4 +14,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface MateriaPrimaRepository extends JpaRepository<MateriaPrima, Long> {
     Optional<MateriaPrima> findByNombre(String nombre);
+    
+    //para ocr
+    Optional<MateriaPrima> findByNombreIgnoreCaseContaining(String nombre);
 }

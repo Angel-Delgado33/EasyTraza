@@ -32,7 +32,8 @@ public class LotDto {
     private LocalDate dataConsumPreferent;
 
     private String quantitat;
-    
+
+    private String materiaPrimaNombre;
 
     public Long getLoteId() {
         return loteId;
@@ -49,8 +50,6 @@ public class LotDto {
     public void setLoteCodigo(String loteCodigo) {
         this.loteCodigo = loteCodigo;
     }
-
-    
 
     public Long getMateriaPrimaId() {
         return materiaPrimaId;
@@ -82,6 +81,14 @@ public class LotDto {
 
     public void setQuantitat(String quantitat) {
         this.quantitat = quantitat;
+    }
+
+    public String getMateriaPrimaNombre() {
+        return materiaPrimaNombre;
+    }
+
+    public void setMateriaPrimaNombre(String materiaPrimaNombre) {
+        this.materiaPrimaNombre = materiaPrimaNombre;
     }
 
 }

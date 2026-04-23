@@ -27,6 +27,8 @@ public class AlbaraProveidorDto {
     @NotNull
     private Long proveidorId;
 
+    private String proveidorNom;
+
     private List<LotDto> lots = new ArrayList<>();
 
     private Long creatPerId;
@@ -88,5 +90,13 @@ public class AlbaraProveidorDto {
         this.creatPerId = creatPerId;
     }
 
+    public String getProveidorNom() {
+        return proveidorNom;
+    }
+
+    public void setProveidorNom(String proveidorNom) {
+        this.proveidorNom = proveidorNom;
+    }
     
+
 }
