@@ -4,13 +4,6 @@
   <meta charset="UTF-8">
   <title>Proveedores</title>
 
-  <!-- PROTECCIÓN -->
-  <script>
-    if (!localStorage.getItem("token")) {
-        window.location.href = "/login.html";
-    }
-  </script>
-
   <link rel="stylesheet" href="/sidebar.css">
   <link rel="stylesheet" href="/proveidor.css">
 
@@ -27,9 +20,7 @@ fetch("/sidebar.html")
   .then(r => r.text())
   .then(html => {
     document.getElementById("sidebar-container").innerHTML = html;
-
     if (typeof initSidebar === "function") initSidebar();
-    if (typeof setActivePage === "function") setActivePage();
   });
 </script>
 
@@ -52,6 +43,7 @@ fetch("/sidebar.html")
       <thead>
         <tr>
           <th>Nombre</th>
+          <th>CIF / DNI</th>
           <th>Teléfono</th>
           <th>Correo</th>
           <th>Dirección</th>
@@ -74,6 +66,9 @@ fetch("/sidebar.html")
     <input type="text" id="nombre" placeholder="Nombre">
     <small id="errorNombre" class="error"></small>
 
+    <input type="text" id="documentoFiscal" placeholder="CIF / DNI">
+    <small id="errorDocumento" class="error"></small>
+
     <input type="text" id="telefono" placeholder="Teléfono">
     <small id="errorTelefono" class="error"></small>
 
@@ -95,12 +90,12 @@ fetch("/sidebar.html")
 <!-- TOASTS -->
 <div id="toast-container"></div>
 
-<!-- MODAL CONFIRM DELETE -->
+<!-- CONFIRM DELETE -->
 <div id="confirmModal" class="modal" style="display:none;">
   <div class="modal-content">
 
     <h3>⚠️ Confirmar eliminación</h3>
-    <p id="confirmText">¿Seguro que quieres eliminar este proveedor?</p>
+    <p id="confirmText"></p>
 
     <div class="modal-actions">
       <button class="btn-delete" id="confirmDeleteBtn">Eliminar</button>
@@ -109,5 +104,6 @@ fetch("/sidebar.html")
 
   </div>
 </div>
+
 </body>
 </html>

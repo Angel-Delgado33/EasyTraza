@@ -24,6 +24,15 @@ public class Proveidor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    
+        //NUEVO CAMPO (CIF o DNI)
+    @Column(unique = true, nullable = false)
+    @NotBlank
+    @Pattern(
+    regexp = "([A-Z0-9]{8,9})",
+    message = "Debe ser DNI o CIF válido"
+)
+    private String documentoFiscal;
 
     @NotBlank(message = "El nombre es obligatorio")
     private String nombre;
@@ -67,4 +76,14 @@ public class Proveidor {
 
     public String getObservaciones() { return observaciones; }
     public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
+
+    public String getDocumentoFiscal() {
+        return documentoFiscal;
+    }
+
+    public void setDocumentoFiscal(String documentoFiscal) {
+        this.documentoFiscal = documentoFiscal;
+    }
+    
+    
 }
