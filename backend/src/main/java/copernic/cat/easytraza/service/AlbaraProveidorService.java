@@ -8,10 +8,12 @@ import copernic.cat.easytraza.dtos.AlbaraProveidorDto;
 import copernic.cat.easytraza.dtos.LotDto;
 import copernic.cat.easytraza.entities.AlbaraProveidor;
 import copernic.cat.easytraza.entities.Lot;
+import copernic.cat.easytraza.entities.Usuari;
 import copernic.cat.easytraza.enums.EstatLot;
 import copernic.cat.easytraza.repository.AlbaraProveidorRepository;
 import copernic.cat.easytraza.repository.MateriaPrimaRepository;
 import copernic.cat.easytraza.repository.ProveidorRepository;
+import copernic.cat.easytraza.repository.UsuariRepository;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
  *
@@ -35,6 +38,8 @@ public class AlbaraProveidorService {
 
     @Autowired
     private AlbaraProveidorRepository albaraRepo;
+    @Autowired
+    private UsuariRepository usuariRepository;
 
     // ================= CREATE =================
     @Transactional
@@ -46,8 +51,12 @@ public class AlbaraProveidorService {
         albara.setDataEntrada(dto.getDataEntrada());
 
         albara.setProveidor(
-                proveidorRepository.findById(dto.getProveidorId()).orElseThrow()
+                proveidorRepository.findById(dto.getProveidorId())
+                        .orElseThrow()
         );
+
+        //QUIÉN LO CREA / RECIBE
+        albara.setCreatPer(getCurrentUser());
 
         List<Lot> lots = new ArrayList<>();
 
@@ -56,19 +65,16 @@ public class AlbaraProveidorService {
             Lot lot = new Lot();
 
             lot.setLoteCodigo(l.getLoteCodigo());
-
             lot.setMateriaPrima(
-                    materiaPrimaRepository.findById(l.getMateriaPrimaId()).orElseThrow()
+                    materiaPrimaRepository.findById(l.getMateriaPrimaId())
+                            .orElseThrow()
             );
 
-            lot.setEstat(
-                    l.getEstat() != null ? l.getEstat() : EstatLot.DISPONIBLE
-            );
+            lot.setEstat(l.getEstat() != null ? l.getEstat() : EstatLot.DISPONIBLE);
             lot.setDataConsumPreferent(l.getDataConsumPreferent());
             lot.setQuantitat(l.getQuantitat());
 
             lot.setAlbara(albara);
-
             lots.add(lot);
         }
 
@@ -79,61 +85,61 @@ public class AlbaraProveidorService {
 
     // ================= UPDATE =================
     @Transactional
-public void update(Long id, AlbaraProveidorDto dto) {
+    public void update(Long id, AlbaraProveidorDto dto) {
 
-    AlbaraProveidor albara = albaraRepo.findById(id)
-            .orElseThrow();
+        AlbaraProveidor albara = albaraRepo.findById(id)
+                .orElseThrow();
 
-    albara.setNumeroAlbara(dto.getNumeroAlbara());
-    albara.setDataEntrada(dto.getDataEntrada());
+        albara.setNumeroAlbara(dto.getNumeroAlbara());
+        albara.setDataEntrada(dto.getDataEntrada());
 
-    albara.setProveidor(
-            proveidorRepository.findById(dto.getProveidorId())
-                    .orElseThrow()
-    );
-
-    Map<Long, Lot> existentes = albara.getLots()
-            .stream()
-            .collect(Collectors.toMap(Lot::getLoteId, l -> l));
-
-    List<Lot> resultado = new ArrayList<>();
-
-    for (LotDto l : dto.getLots()) {
-
-        Lot lot;
-
-        // ================= UPDATE =================
-        if (l.getLoteId() != null && existentes.containsKey(l.getLoteId())) {
-
-            lot = existentes.get(l.getLoteId());
-
-        } else {
-
-            // ================= CREATE =================
-            lot = new Lot();
-            lot.setAlbara(albara);
-        }
-
-        lot.setLoteCodigo(l.getLoteCodigo());
-
-        lot.setMateriaPrima(
-                materiaPrimaRepository.findById(l.getMateriaPrimaId())
+        albara.setProveidor(
+                proveidorRepository.findById(dto.getProveidorId())
                         .orElseThrow()
         );
 
-        lot.setEstat(l.getEstat() != null ? l.getEstat() : EstatLot.DISPONIBLE);
-        lot.setDataConsumPreferent(l.getDataConsumPreferent());
-        lot.setQuantitat(l.getQuantitat());
+        Map<Long, Lot> existentes = albara.getLots()
+                .stream()
+                .collect(Collectors.toMap(Lot::getLoteId, l -> l));
 
-        resultado.add(lot);
+        List<Lot> resultado = new ArrayList<>();
+
+        for (LotDto l : dto.getLots()) {
+
+            Lot lot;
+
+            // ================= UPDATE =================
+            if (l.getLoteId() != null && existentes.containsKey(l.getLoteId())) {
+
+                lot = existentes.get(l.getLoteId());
+
+            } else {
+
+                // ================= CREATE =================
+                lot = new Lot();
+                lot.setAlbara(albara);
+            }
+
+            lot.setLoteCodigo(l.getLoteCodigo());
+
+            lot.setMateriaPrima(
+                    materiaPrimaRepository.findById(l.getMateriaPrimaId())
+                            .orElseThrow()
+            );
+
+            lot.setEstat(l.getEstat() != null ? l.getEstat() : EstatLot.DISPONIBLE);
+            lot.setDataConsumPreferent(l.getDataConsumPreferent());
+            lot.setQuantitat(l.getQuantitat());
+
+            resultado.add(lot);
+        }
+
+        // ❌ NO CLEAR
+        albara.getLots().clear();
+        albara.getLots().addAll(resultado);
+
+        albaraRepo.save(albara);
     }
-
-    // ❌ NO CLEAR
-    albara.getLots().clear();
-    albara.getLots().addAll(resultado);
-
-    albaraRepo.save(albara);
-}
 
     // ================= SAFE ENUM PARSER =================
     private EstatLot parseEstat(String estat) {
@@ -184,6 +190,8 @@ public void update(Long id, AlbaraProveidorDto dto) {
             dtoLot.setEstat(l.getEstat());
             dtoLot.setDataConsumPreferent(l.getDataConsumPreferent());
             dtoLot.setQuantitat(l.getQuantitat());
+            dto.setCreatPerId(a.getCreatPer().getId());
+            dto.setCreatPerNom(a.getCreatPer().getNombreCompleto());
 
             return dtoLot;
 
@@ -198,5 +206,14 @@ public void update(Long id, AlbaraProveidorDto dto) {
     @Transactional
     public void delete(Long id) {
         albaraRepo.deleteById(id);
+    }
+
+    private Usuari getCurrentUser() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return usuariRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }
 }

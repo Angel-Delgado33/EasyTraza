@@ -1,8 +1,5 @@
 const API = "/api/albaranes";
 
-let deleteTargetId = null;
-
-/* ================= AUTH ================= */
 function getToken() {
   return localStorage.getItem("token");
 }
@@ -14,13 +11,21 @@ function headers() {
   };
 }
 
-/* ================= INIT ================= */
-window.onload = () => {
-  cargarAlbaranes();
-  initConfirmModal();
-};
+/* ================= TOASTS ================= */
+function showToast(msg, type = "success") {
+  const c = document.getElementById("toast-container");
 
-/* ================= LISTAR ================= */
+  const t = document.createElement("div");
+  t.className = `toast ${type}`;
+  t.innerText = msg;
+
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ================= INIT ================= */
+window.onload = cargarAlbaranes;
+
 function cargarAlbaranes() {
 
   fetch(API, { headers: headers() })
@@ -37,10 +42,11 @@ function cargarAlbaranes() {
             <td>${a.id}</td>
             <td>${a.numeroAlbara ?? "-"}</td>
             <td>${formatearFecha(a.dataEntrada)}</td>
+            <td>${a.creatPerNom ?? "-"}</td>
             <td>
               <button onclick="ver(${a.id})">👁</button>
               <button onclick="editar(${a.id})">✏️</button>
-              <button onclick="eliminar(${a.id})">🗑️</button>
+              <button onclick="confirmarEliminar(${a.id})">🗑</button>
             </td>
           </tr>
         `;
@@ -49,7 +55,6 @@ function cargarAlbaranes() {
     .catch(() => showToast("Error cargando albaranes", "error"));
 }
 
-/* ================= ACCIONES ================= */
 function ver(id) {
   window.location.href = "/albaranform.html?id=" + id + "&view=true";
 }
@@ -58,74 +63,40 @@ function editar(id) {
   window.location.href = "/albaranform.html?id=" + id;
 }
 
-/* ================= DELETE (abre modal) ================= */
-function eliminar(id) {
+/* ================= CONFIRM DELETE ================= */
+let deleteId = null;
 
-  deleteTargetId = id;
+function confirmarEliminar(id) {
+  deleteId = id;
 
-  document.getElementById("confirm-text").innerText =
-    `¿Eliminar albarán ${id}?`;
+  const modal = document.getElementById("confirmModal");
+  modal.style.display = "flex";
 
-  document.getElementById("confirm-container").style.display = "flex";
+  document.getElementById("confirmYes").onclick = eliminar;
+  document.getElementById("confirmNo").onclick = cerrarModal;
 }
 
-/* ================= CONFIRM MODAL ================= */
-function initConfirmModal() {
+function cerrarModal() {
+  document.getElementById("confirmModal").style.display = "none";
+  deleteId = null;
+}
 
-  const modal = document.getElementById("confirm-container");
-  const yes = document.getElementById("confirm-yes");
-  const no = document.getElementById("confirm-no");
+function eliminar() {
 
-  yes.addEventListener("click", () => {
-
-    if (!deleteTargetId) return;
-
-    fetch(`${API}/${deleteTargetId}`, {
-      method: "DELETE",
-      headers: headers()
-    })
+  fetch(`${API}/${deleteId}`, {
+    method: "DELETE",
+    headers: headers()
+  })
     .then(r => {
       if (!r.ok) throw new Error();
 
-      showToast("Albarán eliminado", "success");
-
-      modal.style.display = "none";
-      deleteTargetId = null;
-
+      showToast("Eliminado correctamente", "success");
+      cerrarModal();
       cargarAlbaranes();
     })
     .catch(() => showToast("Error eliminando", "error"));
-  });
-
-  no.addEventListener("click", () => {
-    modal.style.display = "none";
-    deleteTargetId = null;
-  });
-
-  // cerrar click fuera
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.style.display = "none";
-      deleteTargetId = null;
-    }
-  });
 }
 
-/* ================= TOASTS ================= */
-function showToast(message, type = "success") {
-
-  const container = document.getElementById("toast-container");
-
-  const toast = document.createElement("div");
-  toast.className = `toast ${type}`;
-  toast.innerText = message;
-
-  container.appendChild(toast);
-
-  setTimeout(() => toast.remove(), 3000);
-}
-
-/* ================= FECHA ================= */
 function formatearFecha(f) {
   if (!f) return "-";
   return new Date(f).toLocaleDateString("es-ES");

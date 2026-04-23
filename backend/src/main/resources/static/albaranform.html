@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -27,18 +27,27 @@ fetch("/sidebar.html")
 <div class="main-content">
   <div class="container">
 
-    <h1 id="titulo">➕ Albarán</h1>
+    <h1 id="titulo">Albarán</h1>
 
+    <!-- NUMERO -->
     <div class="form-group">
       <label>Número albarán</label>
-      <input id="numeroAlbara" type="text">
+      <input id="numeroAlbara">
     </div>
 
+    <!-- PROVEEDOR -->
     <div class="form-group">
       <label>Proveedor</label>
       <select id="proveidor"></select>
     </div>
 
+    <!-- 🔥 NUEVO: CREADO POR (SOLO LECTURA) -->
+    <div class="form-group">
+      <label>Creado por</label>
+      <input id="creatPerNom" disabled>
+    </div>
+
+    <!-- FECHA -->
     <div class="form-group">
       <label>Fecha</label>
       <input type="date" id="dataEntrada">
@@ -46,7 +55,7 @@ fetch("/sidebar.html")
 
     <hr>
 
-    <button id="btnAddLote" class="btn-primary" onclick="addLote()" type="button">
+    <button id="btnAddLote" class="btn-primary" onclick="addLote()">
       + Añadir lote
     </button>
 
@@ -57,7 +66,8 @@ fetch("/sidebar.html")
         Guardar
       </button>
 
-      <button class="btn-cancel" onclick="window.location.href='/albaranes.html'">
+      <button class="btn-cancel"
+              onclick="window.location.href='/albaranes.html'">
         Volver
       </button>
     </div>

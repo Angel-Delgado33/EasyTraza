@@ -37,6 +37,10 @@ public class AlbaraProveidor {
     @ManyToOne(optional = false)
     private Proveidor proveidor;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "creat_per_id")
+    private Usuari creatPer;
+
     @OneToMany(mappedBy = "albara", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Lot> lots = new ArrayList<>();
 
@@ -79,6 +83,14 @@ public class AlbaraProveidor {
 
     public void setLots(List<Lot> lots) {
         this.lots = lots;
+    }
+
+    public Usuari getCreatPer() {
+        return creatPer;
+    }
+
+    public void setCreatPer(Usuari creatPer) {
+        this.creatPer = creatPer;
     }
 
 }
