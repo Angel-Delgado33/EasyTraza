@@ -1,0 +1,72 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package copernic.cat.easytraza.dtos;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author angel
+ */
+public class AlbaraProveidorDto {
+
+    private Long id;
+
+    @NotBlank
+    private String numeroAlbara;
+
+    @NotNull
+    private LocalDate dataEntrada;
+
+    @NotNull
+    private Long proveidorId;
+
+    private List<LotDto> lots = new ArrayList<>();
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNumeroAlbara() {
+        return numeroAlbara;
+    }
+
+    public void setNumeroAlbara(String numeroAlbara) {
+        this.numeroAlbara = numeroAlbara;
+    }
+
+    public LocalDate getDataEntrada() {
+        return dataEntrada;
+    }
+
+    public void setDataEntrada(LocalDate dataEntrada) {
+        this.dataEntrada = dataEntrada;
+    }
+
+    public Long getProveidorId() {
+        return proveidorId;
+    }
+
+    public void setProveidorId(Long proveidorId) {
+        this.proveidorId = proveidorId;
+    }
+
+    public List<LotDto> getLots() {
+        return lots;
+    }
+
+    public void setLots(List<LotDto> lots) {
+        this.lots = lots;
+    }
+
+}

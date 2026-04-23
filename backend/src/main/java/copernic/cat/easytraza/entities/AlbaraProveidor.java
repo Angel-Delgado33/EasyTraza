@@ -1,0 +1,84 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package copernic.cat.easytraza.entities;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author angel
+ */
+@Entity
+public class AlbaraProveidor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String numeroAlbara;
+
+    @Column(nullable = false)
+    private LocalDate dataEntrada;
+
+    @ManyToOne(optional = false)
+    private Proveidor proveidor;
+
+    @OneToMany(mappedBy = "albara", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Lot> lots = new ArrayList<>();
+
+    // getters y setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNumeroAlbara() {
+        return numeroAlbara;
+    }
+
+    public void setNumeroAlbara(String numeroAlbara) {
+        this.numeroAlbara = numeroAlbara;
+    }
+
+    public LocalDate getDataEntrada() {
+        return dataEntrada;
+    }
+
+    public void setDataEntrada(LocalDate dataEntrada) {
+        this.dataEntrada = dataEntrada;
+    }
+
+    public Proveidor getProveidor() {
+        return proveidor;
+    }
+
+    public void setProveidor(Proveidor proveidor) {
+        this.proveidor = proveidor;
+    }
+
+    public List<Lot> getLots() {
+        return lots;
+    }
+
+    public void setLots(List<Lot> lots) {
+        this.lots = lots;
+    }
+
+}
