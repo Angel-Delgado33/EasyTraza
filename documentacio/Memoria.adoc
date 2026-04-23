@@ -1,0 +1,54 @@
+== Sprint 1
+=== Daily Standups
+
+==== Divendres 17 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| 
+| Implementació inicial i revisió de la lògica relacionada amb  lots
+|-
+| 6
+|=====================================================================
+
+
+==== Dilluns 20 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Implementació inicial i revisió de la lògica relacionada amb  lots
+| Començar amb el CRUD complet d’albarans i proves de funcionalitat
+|-
+| 6
+|=====================================================================
+
+
+==== Dimecres 22 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar amb el CRUD complet d’albarans i proves de funcionalitats
+| Continuar amb el crud d'albarans i deixar la creació, edició, eliminació i visualització manual gairabé enllestides
+|-
+| 3
+|=====================================================================
+
+
+==== Dijous 23 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+
+| Continuar amb el crud d'albarans i deixar la creació, edició, eliminació i visualització manual gairabé enllestides
+| Preparar integració amb OCR 
+| -
+| 4/3
+|=====================================================================
