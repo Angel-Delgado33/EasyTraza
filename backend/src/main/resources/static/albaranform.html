@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Albarán</title>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/albaranes.css">
+
+  <script src="/albaranform.js" defer></script>
+  <script src="/sidebar.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1>➕ Albarán</h1>
+
+    <!-- NÚMERO ALBARÁN -->
+    <div class="form-group">
+      <label>Número albarán</label>
+      <input id="numeroAlbara" type="text">
+    </div>
+
+    <!-- PROVEEDOR -->
+    <div class="form-group">
+      <label>Proveedor</label>
+      <select id="proveidor">
+        <option value="">Seleccionar</option>
+      </select>
+    </div>
+
+    <!-- FECHA -->
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="dataEntrada">
+    </div>
+
+    <hr>
+
+    <!-- BOTÓN AÑADIR LOTE -->
+    <button class="btn-primary" onclick="addLote()" type="button">
+      + Añadir lote
+    </button>
+
+    <!-- LISTA LOTES -->
+    <div id="lotesContainer" class="lotes-container"></div>
+
+    <!-- ACCIONES -->
+    <div class="modal-actions">
+
+      <button class="btn-save" onclick="guardarAlbara()">
+        Guardar
+      </button>
+
+      <button class="btn-cancel"
+              onclick="window.location.href='/albaranes.html'">
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
