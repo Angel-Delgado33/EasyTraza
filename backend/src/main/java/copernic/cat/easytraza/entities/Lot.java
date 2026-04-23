@@ -20,20 +20,27 @@ import java.time.LocalDate;
  *
  * @author angel
  */
-
-
 @Entity
 public class Lot {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long loteId;  // el id real de la aplicación
 
     // Código o identificador del lote (proveniente del proveedor)
-    @Id
-    @Column(nullable = false, unique = true)
-    private String loteId;
+    
+    @Column(nullable = false)
+    private String loteCodigo;
 
     // Materia prima asociada
     @ManyToOne(optional = false)
     @JoinColumn(name = "materia_prima_id", nullable = false)
     private MateriaPrima materiaPrima;
+
+    //Albaran asociado
+    @ManyToOne
+    @JoinColumn(name = "albara_id")
+    private AlbaraProveidor albara;
 
     // Estado del lote
     @Enumerated(EnumType.STRING)
@@ -47,20 +54,57 @@ public class Lot {
     @Column(nullable = false)
     private String quantitat;
 
-    public Lot() {}
+    public Lot() {
+    }
+    
+    public AlbaraProveidor getAlbara() {
+        return albara;
+    }
 
     // Getters y setters
+    
+    public void setAlbara(AlbaraProveidor albara) {    
+        this.albara = albara;
+    }
 
-    public String getLoteId() { return loteId; }
-    public void setLoteId(String loteId) { this.loteId = loteId; }
+    public Long getLoteId() {
+        return loteId;
+    }
 
-    public MateriaPrima getMateriaPrima() { return materiaPrima; }
-    public void setMateriaPrima(MateriaPrima materiaPrima) { this.materiaPrima = materiaPrima; }
+    public void setLoteId(Long loteId) {
+        this.loteId = loteId;
+    }
 
-    public EstatLot getEstat() { return estat; }
-    public void setEstat(EstatLot estat) { this.estat = estat; }
+    public String getLoteCodigo() {
+        return loteCodigo;
+    }
 
-    public LocalDate getDataConsumPreferent() { return dataConsumPreferent; }
+    public void setLoteCodigo(String loteCodigo) {
+        this.loteCodigo = loteCodigo;
+    }
+
+  
+
+    public MateriaPrima getMateriaPrima() {
+        return materiaPrima;
+    }
+
+    public void setMateriaPrima(MateriaPrima materiaPrima) {
+        this.materiaPrima = materiaPrima;
+    }
+
+    public EstatLot getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatLot estat) {
+        this.estat = estat;
+    }
+
+    public LocalDate getDataConsumPreferent() {
+        return dataConsumPreferent;
+    }
+
     public void setDataConsumPreferent(LocalDate dataConsumPreferent) {
         this.dataConsumPreferent = dataConsumPreferent;
     }
@@ -72,5 +116,5 @@ public class Lot {
     public void setQuantitat(String quantitat) {
         this.quantitat = quantitat;
     }
-    
+
 }
