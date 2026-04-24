@@ -40,10 +40,18 @@ window.onload = async () => {
   await cargarMaterias();
   await cargarProveedores();
 
-  if (albaraId) cargarAlbara(albaraId);
-  else aplicarModo();
+  if (albaraId) {
+    // EDIT / VIEW
+    document.getElementById("creadoPorGroup").style.display = "block";
+    cargarAlbara(albaraId);
+  } else {
+    // CREATE
+    document.getElementById("creadoPorGroup").style.display = "none";
+    aplicarModo();
+  }
 };
 
+/* ================= MODO ================= */
 function aplicarModo() {
   if (isView) {
     document.getElementById("btnGuardar").style.display = "none";
@@ -81,10 +89,13 @@ function cargarAlbara(id) {
       dataEntrada.value = d.dataEntrada;
       proveidor.value = d.proveidorId;
 
+      // 👇 SOLO AQUÍ se rellena
       creatPerNom.value = d.creatPerNom || "-";
 
       lots = d.lots || [];
       renderLotes();
+
+      aplicarModo();
     });
 }
 
@@ -114,7 +125,6 @@ async function procesarOCR() {
 
     const data = await res.json();
 
-    // 🔥 AUTORRELLENO
     if (data.numeroAlbara)
       numeroAlbara.value = data.numeroAlbara;
 
@@ -124,7 +134,6 @@ async function procesarOCR() {
     if (data.proveidorId)
       proveidor.value = data.proveidorId;
 
-    // 🔥 AQUI ESTABA EL PROBLEMA
     if (data.lots && data.lots.length > 0) {
       lots = data.lots;
       renderLotes();
@@ -132,10 +141,11 @@ async function procesarOCR() {
 
     showToast("OCR procesado correctamente");
 
-  } catch (e) {
+  } catch {
     showToast("Error en OCR", "error");
   }
 }
+
 /* ================= LOTES ================= */
 function addLote() {
   lots.push({
@@ -183,7 +193,9 @@ function renderLotes() {
           <option value="ACABADO">Acabado</option>
         </select>
 
-        <button onclick="removeLote(${i})">✖</button>
+        <button class="btn-remove-lote" onclick="removeLote(${i})" title="Eliminar lote">
+          ✕
+        </button>
 
       </div>
     `;
