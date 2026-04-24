@@ -29,7 +29,7 @@ fetch("/sidebar.html")
 
     <h1 id="titulo">Albarán</h1>
 
-    <!-- OCR UPLOAD -->
+    <!-- OCR -->
     <div class="form-group">
       <label>📷 Importar albarán (OCR)</label>
       <input type="file" id="ocrFile" accept="image/*">
@@ -50,10 +50,10 @@ fetch("/sidebar.html")
       <select id="proveidor"></select>
     </div>
 
-    <!-- CREADO POR -->
-    <div class="form-group">
+    <!-- CREADO POR (OCULTO EN CREATE) -->
+    <div id="creadoPorGroup" class="form-group">
       <label>Creado por</label>
-      <input id="creatPerNom" disabled>
+      <input id="creatPerNom" disabled placeholder="Generado automáticamente">
     </div>
 
     <!-- FECHA -->
