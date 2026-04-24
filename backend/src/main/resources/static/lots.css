@@ -1,0 +1,226 @@
+:root {
+  --bg: #120b08;
+  --panel: rgba(0,0,0,0.35);
+  --panel-strong: rgba(0,0,0,0.55);
+  --border: rgba(255, 208, 0, 0.15);
+  --gold: #ffd000;
+  --text: #ffffff;
+
+  --abierto: #b33a3a;
+  --disponible: #d6a300;
+  --acabado: #2f7d32;
+}
+
+/* ================= LAYOUT ================= */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.main-content {
+  margin-left: 220px;
+  padding: 20px;
+}
+
+.container h1 {
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+/* ================= TABLE ================= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+thead {
+  background: var(--panel-strong);
+}
+
+th {
+  padding: 12px;
+  text-align: left;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+/* ================= SELECT ================= */
+select {
+  width: 100%;
+  padding: 6px 8px;
+
+  border-radius: 8px;
+  border: 1px solid var(--border);
+
+  background: rgba(0,0,0,0.5);
+  color: white;
+
+  outline: none;
+  cursor: pointer;
+}
+
+/* ================= BUTTON ================= */
+button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+
+  background: rgba(255, 140, 0, 0.2);
+  color: white;
+
+  transition: 0.2s;
+}
+
+button:hover {
+  background: rgba(255, 140, 0, 0.35);
+}
+
+/* ================= BADGES ================= */
+.badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.badge.abierto {
+  background: var(--abierto);
+  color: white;
+}
+
+.badge.disponible {
+  background: var(--disponible);
+  color: black;
+}
+
+.badge.acabado {
+  background: var(--acabado);
+  color: white;
+}
+
+/* ================= HOVER ROW ================= */
+tr:hover {
+  background: rgba(255, 208, 0, 0.05);
+}
+
+/* ================= MODAL ================= */
+.modal {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(0,0,0,0.7);
+  z-index: 9999;
+}
+
+.modal-content {
+  width: 380px;
+
+  background: #1a0f0a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  padding: 20px;
+  text-align: center;
+}
+
+.modal-content p {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+/* ================= CONFIRM BUTTONS ================= */
+.confirm-actions {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 15px;
+}
+
+.confirm-actions button {
+  width: 120px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+#confirmEstadoYes {
+  background: var(--abierto);
+  color: white;
+}
+
+#confirmEstadoNo {
+  background: #444;
+  color: white;
+}
+
+#confirmEstadoYes:hover {
+  background: #ff4d4d;
+}
+
+#confirmEstadoNo:hover {
+  background: #666;
+}
+
+/* ================= TOAST ================= */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+}
+
+.toast {
+  padding: 10px 15px;
+  margin-bottom: 10px;
+
+  border-radius: 10px;
+  color: white;
+
+  animation: fadeIn 0.3s ease;
+}
+
+.toast.success {
+  background: var(--acabado);
+}
+
+.toast.error {
+  background: var(--abierto);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .main-content {
+    margin-left: 0;
+    padding: 10px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+}

@@ -41,11 +41,9 @@ window.onload = async () => {
   await cargarProveedores();
 
   if (albaraId) {
-    // EDIT / VIEW
     document.getElementById("creadoPorGroup").style.display = "block";
     cargarAlbara(albaraId);
   } else {
-    // CREATE
     document.getElementById("creadoPorGroup").style.display = "none";
     aplicarModo();
   }
@@ -88,13 +86,15 @@ function cargarAlbara(id) {
       numeroAlbara.value = d.numeroAlbara;
       dataEntrada.value = d.dataEntrada;
       proveidor.value = d.proveidorId;
-
-      // 👇 SOLO AQUÍ se rellena
       creatPerNom.value = d.creatPerNom || "-";
 
-      lots = d.lots || [];
-      renderLotes();
+      // 🔥 NORMALIZAR LOTES
+      lots = (d.lots || []).map(l => ({
+        ...l,
+        estat: l.estat || "DISPONIBLE"
+      }));
 
+      renderLotes();
       aplicarModo();
     });
 }
@@ -164,6 +164,8 @@ function renderLotes() {
   const c = document.getElementById("lotesContainer");
   c.innerHTML = "";
 
+  const isEdit = !!albaraId;
+
   lots.forEach((l,i) => {
 
     c.innerHTML += `
@@ -187,15 +189,28 @@ function renderLotes() {
         <input value="${l.quantitat || ""}"
           onchange="lots[${i}].quantitat=this.value">
 
-        <select onchange="lots[${i}].estat=this.value">
-          <option value="DISPONIBLE">Disponible</option>
-          <option value="ABIERTO">Abierto</option>
-          <option value="ACABADO">Acabado</option>
-        </select>
+        <!-- 🔥 ESTADO -->
+        ${
+          isEdit
+          ? `<select disabled>
+              <option ${l.estat === "DISPONIBLE" ? "selected":""}>Disponible</option>
+              <option ${l.estat === "ABIERTO" ? "selected":""}>Abierto</option>
+              <option ${l.estat === "ACABADO" ? "selected":""}>Acabado</option>
+            </select>`
+          : `<select onchange="lots[${i}].estat=this.value">
+              <option value="DISPONIBLE" ${l.estat === "DISPONIBLE" ? "selected":""}>Disponible</option>
+              <option value="ABIERTO" ${l.estat === "ABIERTO" ? "selected":""}>Abierto</option>
+              <option value="ACABADO" ${l.estat === "ACABADO" ? "selected":""}>Acabado</option>
+            </select>`
+        }
 
-        <button class="btn-remove-lote" onclick="removeLote(${i})" title="Eliminar lote">
-          ✕
-        </button>
+        <!-- 🔥 BORRAR SOLO EN CREATE -->
+        ${
+          isEdit ? "" : `
+          <button class="btn-remove-lote" onclick="removeLote(${i})">
+            ✕
+          </button>`
+        }
 
       </div>
     `;
