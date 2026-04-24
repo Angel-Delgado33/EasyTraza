@@ -3,6 +3,7 @@ const API = "/api/proveedores";
 let proveedoresOriginal = [];
 let editingId = null;
 let deleteTargetId = null;
+let isViewMode = false;
 
 /* ================= TOASTS ================= */
 function showToast(message, type = "success") {
@@ -56,8 +57,9 @@ function renderTable(data) {
         <td>${p.correo}</td>
         <td>${p.direccion}</td>
         <td>
-          <button onclick="editProveedor(${p.id})">✏️</button>
-          <button onclick="openDeleteModal(${p.id})">🗑️</button>
+          <button onclick="viewProveedor(${p.id})" title="Ver">👁️</button>
+          <button onclick="editProveedor(${p.id})" title="Editar">✏️</button>
+          <button onclick="openDeleteModal(${p.id})" title="Eliminar">🗑️</button>
         </td>
       </tr>
     `;
@@ -85,9 +87,45 @@ function closeModal() {
   document.getElementById("modal").style.display = "none";
 
   ["nombre","documentoFiscal","telefono","correo","direccion","observaciones"]
-    .forEach(id => document.getElementById(id).value = "");
+    .forEach(id => {
+      document.getElementById(id).value = "";
+      document.getElementById(id).disabled = false;
+    });
+
+  document.getElementById("btnSave").style.display = "block";
 
   editingId = null;
+  isViewMode = false;
+}
+
+/* ================= BLOQUEAR INPUTS ================= */
+function bloquearInputs(bloquear) {
+  ["nombre","documentoFiscal","telefono","correo","direccion","observaciones"]
+    .forEach(id => {
+      document.getElementById(id).disabled = bloquear;
+    });
+}
+
+/* ================= VIEW ================= */
+function viewProveedor(id) {
+  const p = proveedoresOriginal.find(x => x.id === id);
+  if (!p) return;
+
+  nombre.value = p.nombre;
+  documentoFiscal.value = p.documentoFiscal;
+  telefono.value = p.telefono;
+  correo.value = p.correo;
+  direccion.value = p.direccion;
+  observaciones.value = p.observaciones;
+
+  isViewMode = true;
+
+  document.getElementById("modalTitle").innerText = "Ver proveedor";
+  document.getElementById("btnSave").style.display = "none";
+
+  bloquearInputs(true);
+
+  openModal();
 }
 
 /* ================= EDIT ================= */
@@ -103,9 +141,13 @@ function editProveedor(id) {
   observaciones.value = p.observaciones;
 
   editingId = id;
+  isViewMode = false;
 
   document.getElementById("modalTitle").innerText = "Editar proveedor";
   document.getElementById("btnSave").innerText = "Actualizar";
+  document.getElementById("btnSave").style.display = "block";
+
+  bloquearInputs(false);
 
   openModal();
 }
