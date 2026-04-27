@@ -10,6 +10,7 @@ import copernic.cat.easytraza.enums.EstatLot;
 import copernic.cat.easytraza.repository.LotRepository;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,13 +26,35 @@ public class LotService {
     private LotRepository lotRepository;
 
     @Transactional
-    public void cambiarEstado(Long lotId, EstatLot nouEstat) {
+    public void cambiarEstado(Long lotId, EstatLot nouEstat, boolean forzarCierre) {
 
         Lot lot = lotRepository.findById(lotId)
                 .orElseThrow(() -> new RuntimeException("Lote no encontrado"));
 
-        lot.setEstat(nouEstat);
+        // 👉 SOLO SI QUIERE ABRIR
+        if (nouEstat == EstatLot.ABIERTO) {
 
+            Optional<Lot> abiertoExistente
+                    = lotRepository.findByMateriaPrimaIdAndEstat(
+                            lot.getMateriaPrima().getId(),
+                            EstatLot.ABIERTO
+                    );
+
+            if (abiertoExistente.isPresent()
+                    && !abiertoExistente.get().getLoteId().equals(lotId)) {
+
+                if (!forzarCierre) {
+                    throw new RuntimeException("YA_HAY_LOTE_ABIERTO");
+                }
+
+                // 🔥 cerrar el anterior
+                Lot anterior = abiertoExistente.get();
+                anterior.setEstat(EstatLot.ACABADO);
+                lotRepository.save(anterior);
+            }
+        }
+
+        lot.setEstat(nouEstat);
         lotRepository.save(lot);
     }
 
@@ -54,11 +77,12 @@ public class LotService {
 
         return dto;
     }
+
     public List<LotListDto> findAll() {
 
-    return lotRepository.findAll()
-            .stream()
-            .map(this::toListDto)
-            .collect(Collectors.toList());
-}
+        return lotRepository.findAll()
+                .stream()
+                .map(this::toListDto)
+                .collect(Collectors.toList());
+    }
 }

@@ -1,5 +1,6 @@
 const API = "/api/lots";
 
+/* ================= TOKEN ================= */
 function getToken() {
   return localStorage.getItem("token");
 }
@@ -13,15 +14,19 @@ function headers() {
 
 /* ================= STATE ================= */
 let pendingChange = null;
+let lotsCache = [];
 
 /* ================= INIT ================= */
 window.onload = cargarLots;
 
+/* ================= LOAD ================= */
 function cargarLots() {
 
   fetch(API, { headers: headers() })
     .then(r => r.json())
     .then(data => {
+
+      lotsCache = data;
 
       const tbody = document.getElementById("tablaLots");
       tbody.innerHTML = "";
@@ -30,7 +35,6 @@ function cargarLots() {
 
         tbody.innerHTML += `
           <tr>
-
             <td>${l.loteCodigo}</td>
             <td>${l.materiaPrimaNombre}</td>
             <td>${l.quantitat}</td>
@@ -45,7 +49,6 @@ function cargarLots() {
                 Ver albarán
               </button>
             </td>
-
           </tr>
         `;
       });
@@ -56,13 +59,12 @@ function cargarLots() {
 /* ================= ESTADO UI ================= */
 function renderEstado(l) {
 
-  // 🔒 BLOQUEADO SI ACABADO
   if (l.estat === "ACABADO") {
     return `<span class="badge acabado">ACABADO</span>`;
   }
 
   return `
-    <select onchange="intentarCambioEstado(${l.loteId}, this.value, this)">
+    <select onchange="intentarCambioEstado(${l.loteId}, '${l.materiaPrimaId}', this.value)">
       <option value="ABIERTO" ${l.estat==="ABIERTO"?"selected":""}>ABIERTO</option>
       <option value="DISPONIBLE" ${l.estat==="DISPONIBLE"?"selected":""}>DISPONIBLE</option>
       <option value="ACABADO">ACABADO</option>
@@ -70,28 +72,78 @@ function renderEstado(l) {
   `;
 }
 
-/* ================= CHANGE STATE ================= */
-function intentarCambioEstado(id, nuevoEstado, selectEl) {
+/* ================= CAMBIO ESTADO ================= */
+function intentarCambioEstado(id, materiaId, nuevoEstado) {
 
-  // 🔥 si no es ACABADO → directo
-  if (nuevoEstado !== "ACABADO") {
-    cambiarEstado(id, nuevoEstado);
+  // 🔒 ACABADO → confirmación
+  if (nuevoEstado === "ACABADO") {
+    pendingChange = {
+      id: id,
+      estat: nuevoEstado
+    };
+
+    abrirConfirmEstado("¿Marcar lote como ACABADO?");
     return;
   }
 
-  // ⚠️ ACABADO → confirmación
-  pendingChange = { id, nuevoEstado, selectEl };
-  abrirConfirmEstado();
+  // 🔥 ABIERTO → comprobar si ya hay uno abierto
+  if (nuevoEstado === "ABIERTO") {
+
+    const loteAbierto = lotsCache.find(l =>
+      l.materiaPrimaId == materiaId &&
+      l.estat === "ABIERTO" &&
+      l.loteId !== id
+    );
+
+    if (loteAbierto) {
+
+      pendingChange = {
+        id: id,
+        estat: nuevoEstado
+      };
+
+      abrirConfirmEstado(
+        "Ya hay un lote ABIERTO para esta materia.\n¿Quieres cerrar el anterior automáticamente?"
+      );
+
+      return;
+    }
+  }
+
+  // ✔ sin conflicto
+  cambiarEstado(id, nuevoEstado);
 }
 
-function cambiarEstado(id, estat) {
+/* ================= CAMBIO REAL ================= */
+function cambiarEstado(id, estat, forzar = false) {
 
-  fetch(`/api/lots/${id}/estat?estat=${estat}`, {
+  console.log("CAMBIO:", id, estat, forzar);
+
+  fetch(`${API}/${id}/estat?estat=${estat}&forzar=${forzar}`, {
     method: "PATCH",
     headers: headers()
   })
-  .then(r => {
-    if (!r.ok) throw new Error();
+  .then(async r => {
+
+    if (!r.ok) {
+      const text = await r.text();
+
+      if (text.includes("YA_HAY_LOTE_ABIERTO")) {
+
+        pendingChange = {
+          id: id,
+          estat: estat
+        };
+
+        abrirConfirmEstado(
+          "Ya hay un lote abierto.\n¿Quieres cerrarlo automáticamente?"
+        );
+
+        return;
+      }
+
+      throw new Error();
+    }
 
     showToast("Estado actualizado");
     cargarLots();
@@ -100,8 +152,16 @@ function cambiarEstado(id, estat) {
 }
 
 /* ================= MODAL ================= */
-function abrirConfirmEstado() {
-  document.getElementById("confirmEstado").style.display = "flex";
+function abrirConfirmEstado(texto) {
+
+  const modal = document.getElementById("confirmEstado");
+  const textEl = document.getElementById("confirmEstadoText");
+
+  if (textEl) {
+    textEl.innerText = texto;
+  }
+
+  modal.style.display = "flex";
 
   document.getElementById("confirmEstadoYes").onclick = confirmarEstado;
   document.getElementById("confirmEstadoNo").onclick = cancelarEstado;
@@ -113,7 +173,12 @@ function confirmarEstado() {
 
   if (!pendingChange) return;
 
-  cambiarEstado(pendingChange.id, pendingChange.nuevoEstado);
+  cambiarEstado(
+    pendingChange.id,
+    pendingChange.estat,   // 🔥 ahora SIEMPRE existe
+    true
+  );
+
   pendingChange = null;
 }
 

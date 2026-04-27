@@ -28,7 +28,6 @@ public class LotController {
     @Autowired
     private LotService lotService;
 
-    
     @GetMapping
     public List<LotListDto> listarLots() {
         return lotService.findAll();
@@ -36,11 +35,12 @@ public class LotController {
 
     // 🔄 CAMBIAR ESTADO
     @PatchMapping("/{id}/estat")
-    public ResponseEntity<Void> canviarEstat(
+    public ResponseEntity<?> canviarEstat(
             @PathVariable Long id,
-            @RequestParam EstatLot estat) {
+            @RequestParam EstatLot estat,
+            @RequestParam(defaultValue = "false") boolean forzar) {
 
-        lotService.cambiarEstado(id, estat);
+        lotService.cambiarEstado(id, estat, forzar);
         return ResponseEntity.noContent().build();
     }
 }
