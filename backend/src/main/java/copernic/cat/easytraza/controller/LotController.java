@@ -35,12 +35,13 @@ public class LotController {
 
     // 🔄 CAMBIAR ESTADO
     @PatchMapping("/{id}/estat")
-    public ResponseEntity<?> canviarEstat(
-            @PathVariable Long id,
-            @RequestParam EstatLot estat,
-            @RequestParam(defaultValue = "false") boolean forzar) {
+public ResponseEntity<?> canviarEstat(
+        @PathVariable Long id,
+        @RequestParam EstatLot estat,
+        @RequestParam(defaultValue = "false") boolean forzar) {
 
-        lotService.cambiarEstado(id, estat, forzar);
-        return ResponseEntity.noContent().build();
-    }
+    return ResponseEntity.ok(
+            lotService.cambiarEstado(id, estat, forzar)
+    );
+}
 }

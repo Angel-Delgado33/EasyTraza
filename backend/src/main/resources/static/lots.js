@@ -21,6 +21,7 @@ let sortDir = "asc";
 
 let selectedMateriaId = null;
 
+let pendingChange = null;
 /* ================= INIT ================= */
 window.onload = () => {
 
@@ -223,13 +224,33 @@ function cambiarEstado(id, estat) {
     method: "PATCH",
     headers: headers()
   })
-    .then(r => {
-      if (!r.ok) throw new Error();
+    .then(r => r.json())
+    .then(res => {
 
+      // 🔴 CONFLICTO → abrir modal en vez de confirm()
+      if (res.conflicto) {
+
+        openEstadoModal(() => {
+
+          fetch(`${API}/${id}/estat?estat=${estat}&forzar=true`, {
+            method: "PATCH",
+            headers: headers()
+          })
+            .then(r => r.json())
+            .then(() => cargarLots());
+        });
+
+        return;
+      }
+
+      // 🟢 OK
       cargarLots();
+    })
+    .catch(err => {
+      console.error("Error cambiando estado:", err.message);
+      showToast(err.message, "error");
     });
 }
-
 /* ================= RESET MATERIA ================= */
 function clearMateria() {
 
@@ -256,4 +277,25 @@ function showToast(msg, type = "success") {
 
   c.appendChild(t);
   setTimeout(() => t.remove(), 3000);
+}
+
+/* ================= MODAL ================= */
+function openEstadoModal(onConfirm) {
+
+  pendingChange = onConfirm;
+
+  const modal = document.getElementById("estadoModal");
+  modal.classList.remove("hidden");
+
+  document.getElementById("confirmEstadoYes").onclick = () => {
+    modal.classList.add("hidden");
+    pendingChange?.();
+    pendingChange = null;
+  };
+
+  document.getElementById("confirmEstadoNo").onclick = () => {
+    modal.classList.add("hidden");
+    pendingChange = null;
+    cargarLots();
+  };
 }

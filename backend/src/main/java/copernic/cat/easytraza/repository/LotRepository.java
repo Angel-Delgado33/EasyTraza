@@ -6,7 +6,7 @@ package copernic.cat.easytraza.repository;
 
 import copernic.cat.easytraza.entities.Lot;
 import copernic.cat.easytraza.enums.EstatLot;
-import java.util.Optional;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -14,5 +14,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @author angel
  */
 public interface LotRepository extends JpaRepository<Lot, Long> {
-    Optional<Lot> findByMateriaPrimaIdAndEstat(Long materiaId, EstatLot estat);
+    List<Lot> findByMateriaPrimaIdAndEstat(Long materiaId, EstatLot estat);
 }

@@ -288,3 +288,6 @@ th:hover {
 .hidden {
   display: none;
 }
+.modal.hidden {
+  display: none;
+}
