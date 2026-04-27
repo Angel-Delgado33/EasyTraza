@@ -1,70 +1,95 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Lotes</title>
+    <head>
+        <meta charset="UTF-8">
+        <title>Lotes</title>
 
-  <link rel="stylesheet" href="/sidebar.css">
-  <link rel="stylesheet" href="/lots.css">
+        <link rel="stylesheet" href="/sidebar.css">
+        <link rel="stylesheet" href="/lots.css">
 
-  <script src="/lots.js" defer></script>
-  <script src="/sidebar.js" defer></script>
-</head>
+        <script src="/lots.js" defer></script>
+        <script src="/sidebar.js" defer></script>
+    </head>
 
-<body>
+    <body>
 
-<div id="sidebar-container"></div>
+        <div id="sidebar-container"></div>
 
-<script>
-fetch("/sidebar.html")
-  .then(r => r.text())
-  .then(html => {
-    document.getElementById("sidebar-container").innerHTML = html;
-    if (typeof initSidebar === "function") initSidebar();
-  });
-</script>
+        <script>
+            fetch("/sidebar.html")
+                    .then(r => r.text())
+                    .then(html => {
+                        document.getElementById("sidebar-container").innerHTML = html;
+                        if (typeof initSidebar === "function")
+                            initSidebar();
+                    });
+        </script>
 
-<div class="main-content">
-  <div class="container">
+        <div class="main-content">
+            <div class="container">
 
-    <h1>📦 Lotes</h1>
+                <h1>📦 Lotes</h1>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Materia prima</th>
-          <th>Cantidad</th>
-          <th>Caducidad</th>
-          <th>Estado</th>
-          <th>Albarán</th>
-        </tr>
-      </thead>
+                <!-- ================= FILTROS ================= -->
+                <div class="filters">
 
-      <tbody id="tablaLots"></tbody>
-    </table>
+                    <input id="filterCodigo" placeholder="Buscar código...">
 
-  </div>
-</div>
+                    <select id="filterEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="ABIERTO">ABIERTO</option>
+                        <option value="DISPONIBLE">DISPONIBLE</option>
+                        <option value="ACABADO">ACABADO</option>
+                    </select>
 
-<!-- 🔴 CONFIRM MODAL -->
-<div id="confirmEstado" class="modal" style="display:none;">
-  <div class="modal-content">
+                    <div class="autocomplete">
+                        <input 
+                            id="filterMateriaInput" 
+                            placeholder="Buscar materia prima..."
+                            autocomplete="off"
+                            >
 
-    <p id="confirmEstadoText">
-  ⚠️ ¿Seguro que quieres marcar este lote como ACABADO?
-</p>
+                        <div id="materiaDropdown" class="dropdown hidden"></div>
+                    </div>
 
-    <div class="confirm-actions">
-      <button id="confirmEstadoYes">Sí</button>
-      <button id="confirmEstadoNo">No</button>
-    </div>
+                </div>
 
-  </div>
-</div>
+                <!-- ================= TABLA ================= -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="ordenarPor('loteCodigo')">
+                                Código <span id="icon-loteCodigo"></span>
+                            </th>
 
-<!-- TOAST -->
-<div id="toast-container"></div>
+                            <th onclick="ordenarPor('materiaPrimaNombre')">
+                                Materia prima <span id="icon-materiaPrimaNombre"></span>
+                            </th>
 
-</body>
+                            <th>
+                                Cantidad
+                            </th>
+
+                            <th onclick="ordenarPor('dataConsumPreferent')">
+                                Caducidad <span id="icon-dataConsumPreferent"></span>
+                            </th>
+
+                            <th onclick="ordenarPor('estat')">
+                                Estado <span id="icon-estat"></span>
+                            </th>
+
+                            <th>Albarán</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaLots"></tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- TOAST -->
+        <div id="toast-container"></div>
+
+    </body>
 </html>

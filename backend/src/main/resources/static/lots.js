@@ -1,6 +1,5 @@
 const API = "/api/lots";
 
-/* ================= TOKEN ================= */
 function getToken() {
   return localStorage.getItem("token");
 }
@@ -13,11 +12,34 @@ function headers() {
 }
 
 /* ================= STATE ================= */
-let pendingChange = null;
 let lotsCache = [];
+let filteredLots = [];
+let materiasCache = [];
+
+let sortField = null;
+let sortDir = "asc";
+
+let selectedMateriaId = null;
 
 /* ================= INIT ================= */
-window.onload = cargarLots;
+window.onload = () => {
+
+  cargarMaterias();
+  cargarLots();
+
+  document.getElementById("filterCodigo").addEventListener("input", applyFilters);
+  document.getElementById("filterEstado").addEventListener("change", applyFilters);
+
+  const input = document.getElementById("filterMateriaInput");
+
+  input.addEventListener("input", (e) => {
+    if (!e.target.value) {
+      selectedMateriaId = null;
+      applyFilters();
+    }
+    filterMateriasDropdown();
+  });
+};
 
 /* ================= LOAD ================= */
 function cargarLots() {
@@ -27,36 +49,158 @@ function cargarLots() {
     .then(data => {
 
       lotsCache = data;
+      filteredLots = data;
 
-      const tbody = document.getElementById("tablaLots");
-      tbody.innerHTML = "";
-
-      data.forEach(l => {
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${l.loteCodigo}</td>
-            <td>${l.materiaPrimaNombre}</td>
-            <td>${l.quantitat}</td>
-            <td>${l.dataConsumPreferent ?? "-"}</td>
-
-            <td>
-              ${renderEstado(l)}
-            </td>
-
-            <td>
-              <button onclick="verAlbara(${l.albaraId})">
-                Ver albarán
-              </button>
-            </td>
-          </tr>
-        `;
-      });
-    })
-    .catch(() => showToast("Error cargando lotes", "error"));
+      renderTable();
+    });
 }
 
-/* ================= ESTADO UI ================= */
+function cargarMaterias() {
+
+  fetch("/api/materias-primas", { headers: headers() })
+    .then(r => r.json())
+    .then(data => {
+      materiasCache = data;
+    });
+}
+
+/* ================= FILTERS ================= */
+function applyFilters() {
+
+  const codigo = document.getElementById("filterCodigo").value.toLowerCase();
+  const estado = document.getElementById("filterEstado").value;
+
+  filteredLots = lotsCache.filter(l => {
+
+    const matchCodigo = l.loteCodigo.toLowerCase().includes(codigo);
+    const matchEstado = !estado || l.estat === estado;
+    const matchMateria = !selectedMateriaId || l.materiaPrimaId == selectedMateriaId;
+
+    return matchCodigo && matchEstado && matchMateria;
+  });
+
+  renderTable();
+}
+
+/* ================= MATERIA AUTOCOMPLETE ================= */
+function filterMateriasDropdown() {
+
+  const input = document.getElementById("filterMateriaInput").value.toLowerCase();
+  const dropdown = document.getElementById("materiaDropdown");
+
+  dropdown.innerHTML = "";
+
+  if (!input) {
+    dropdown.classList.add("hidden");
+    return;
+  }
+
+  const results = materiasCache.filter(m =>
+    m.nombre.toLowerCase().includes(input)
+  );
+
+  results.forEach(m => {
+
+    const div = document.createElement("div");
+    div.className = "dropdown-item";
+    div.innerText = m.nombre;
+
+    div.onclick = () => {
+
+      selectedMateriaId = m.id;
+      document.getElementById("filterMateriaInput").value = m.nombre;
+
+      dropdown.classList.add("hidden");
+
+      applyFilters();
+    };
+
+    dropdown.appendChild(div);
+  });
+
+  dropdown.classList.remove("hidden");
+}
+
+/* ================= TABLE ================= */
+function renderTable() {
+
+  const tbody = document.getElementById("tablaLots");
+  tbody.innerHTML = "";
+
+  let data = [...filteredLots];
+
+  if (sortField) {
+    data.sort((a, b) => {
+
+      let v1 = a[sortField];
+      let v2 = b[sortField];
+
+      if (typeof v1 === "string") v1 = v1.toLowerCase();
+      if (typeof v2 === "string") v2 = v2.toLowerCase();
+
+      if (v1 < v2) return sortDir === "asc" ? -1 : 1;
+      if (v1 > v2) return sortDir === "asc" ? 1 : -1;
+      return 0;
+    });
+  }
+
+  data.forEach(l => {
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${l.loteCodigo}</td>
+        <td>${l.materiaPrimaNombre}</td>
+        <td>${l.quantitat}</td>
+        <td>${l.dataConsumPreferent ?? "-"}</td>
+        <td>${renderEstado(l)}</td>
+        <td>
+          <button onclick="verAlbara(${l.albaraId})">Ver albarán</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  updateHeaderIcons();
+}
+
+/* ================= SORT ================= */
+function ordenarPor(field) {
+
+  if (sortField === field) {
+    sortDir = sortDir === "asc" ? "desc" : "asc";
+  } else {
+    sortField = field;
+    sortDir = "asc";
+  }
+
+  renderTable();
+}
+
+/* ================= HEADER ICONS ================= */
+function updateHeaderIcons() {
+
+  const fields = [
+    "loteCodigo",
+    "materiaPrimaNombre",
+    "dataConsumPreferent",
+    "estat"
+  ];
+
+  fields.forEach(f => {
+
+    const el = document.getElementById("icon-" + f);
+
+    if (!el) return;
+
+    if (sortField !== f) {
+      el.innerText = "";
+    } else {
+      el.innerText = sortDir === "asc" ? "↑" : "↓";
+    }
+  });
+}
+
+/* ================= ESTADO ================= */
 function renderEstado(l) {
 
   if (l.estat === "ACABADO") {
@@ -64,130 +208,36 @@ function renderEstado(l) {
   }
 
   return `
-    <select onchange="intentarCambioEstado(${l.loteId}, '${l.materiaPrimaId}', this.value)">
-      <option value="ABIERTO" ${l.estat==="ABIERTO"?"selected":""}>ABIERTO</option>
-      <option value="DISPONIBLE" ${l.estat==="DISPONIBLE"?"selected":""}>DISPONIBLE</option>
+    <select onchange="cambiarEstado(${l.loteId}, this.value)">
+      <option value="ABIERTO" ${l.estat === "ABIERTO" ? "selected" : ""}>ABIERTO</option>
+      <option value="DISPONIBLE" ${l.estat === "DISPONIBLE" ? "selected" : ""}>DISPONIBLE</option>
       <option value="ACABADO">ACABADO</option>
     </select>
   `;
 }
 
-/* ================= CAMBIO ESTADO ================= */
-function intentarCambioEstado(id, materiaId, nuevoEstado) {
+/* ================= STATE ================= */
+function cambiarEstado(id, estat) {
 
-  // 🔒 ACABADO → confirmación
-  if (nuevoEstado === "ACABADO") {
-    pendingChange = {
-      id: id,
-      estat: nuevoEstado
-    };
-
-    abrirConfirmEstado("¿Marcar lote como ACABADO?");
-    return;
-  }
-
-  // 🔥 ABIERTO → comprobar si ya hay uno abierto
-  if (nuevoEstado === "ABIERTO") {
-
-    const loteAbierto = lotsCache.find(l =>
-      l.materiaPrimaId == materiaId &&
-      l.estat === "ABIERTO" &&
-      l.loteId !== id
-    );
-
-    if (loteAbierto) {
-
-      pendingChange = {
-        id: id,
-        estat: nuevoEstado
-      };
-
-      abrirConfirmEstado(
-        "Ya hay un lote ABIERTO para esta materia.\n¿Quieres cerrar el anterior automáticamente?"
-      );
-
-      return;
-    }
-  }
-
-  // ✔ sin conflicto
-  cambiarEstado(id, nuevoEstado);
-}
-
-/* ================= CAMBIO REAL ================= */
-function cambiarEstado(id, estat, forzar = false) {
-
-  console.log("CAMBIO:", id, estat, forzar);
-
-  fetch(`${API}/${id}/estat?estat=${estat}&forzar=${forzar}`, {
+  fetch(`${API}/${id}/estat?estat=${estat}`, {
     method: "PATCH",
     headers: headers()
   })
-  .then(async r => {
+    .then(r => {
+      if (!r.ok) throw new Error();
 
-    if (!r.ok) {
-      const text = await r.text();
-
-      if (text.includes("YA_HAY_LOTE_ABIERTO")) {
-
-        pendingChange = {
-          id: id,
-          estat: estat
-        };
-
-        abrirConfirmEstado(
-          "Ya hay un lote abierto.\n¿Quieres cerrarlo automáticamente?"
-        );
-
-        return;
-      }
-
-      throw new Error();
-    }
-
-    showToast("Estado actualizado");
-    cargarLots();
-  })
-  .catch(() => showToast("Error cambiando estado", "error"));
+      cargarLots();
+    });
 }
 
-/* ================= MODAL ================= */
-function abrirConfirmEstado(texto) {
+/* ================= RESET MATERIA ================= */
+function clearMateria() {
 
-  const modal = document.getElementById("confirmEstado");
-  const textEl = document.getElementById("confirmEstadoText");
+  selectedMateriaId = null;
+  document.getElementById("filterMateriaInput").value = "";
+  document.getElementById("materiaDropdown").classList.add("hidden");
 
-  if (textEl) {
-    textEl.innerText = texto;
-  }
-
-  modal.style.display = "flex";
-
-  document.getElementById("confirmEstadoYes").onclick = confirmarEstado;
-  document.getElementById("confirmEstadoNo").onclick = cancelarEstado;
-}
-
-function confirmarEstado() {
-
-  document.getElementById("confirmEstado").style.display = "none";
-
-  if (!pendingChange) return;
-
-  cambiarEstado(
-    pendingChange.id,
-    pendingChange.estat,   // 🔥 ahora SIEMPRE existe
-    true
-  );
-
-  pendingChange = null;
-}
-
-function cancelarEstado() {
-
-  document.getElementById("confirmEstado").style.display = "none";
-  pendingChange = null;
-
-  cargarLots(); // 🔁 revertir UI
+  applyFilters();
 }
 
 /* ================= ALBARÁN ================= */
