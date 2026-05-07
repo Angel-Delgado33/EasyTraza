@@ -9,6 +9,7 @@ import copernic.cat.easytraza.dtos.LiniaProduccioDTO;
 import copernic.cat.easytraza.entities.AlbaraClient;
 import copernic.cat.easytraza.entities.LiniaProduccio;
 import copernic.cat.easytraza.entities.Lot;
+import copernic.cat.easytraza.enums.EstatAlbaraClient;
 import copernic.cat.easytraza.service.AlbaraClientService;
 import copernic.cat.easytraza.service.LiniaProduccioService;
 import java.util.List;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -107,5 +109,17 @@ public class AlbaraClientController {
         liniaService.delete(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/estat")
+    public ResponseEntity<?> cambiarEstat(
+            @PathVariable Long id,
+            @RequestParam EstatAlbaraClient estat
+    ) {
+        try {
+            return ResponseEntity.ok(albaraService.cambiarEstat(id, estat));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

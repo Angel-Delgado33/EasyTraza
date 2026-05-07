@@ -110,6 +110,10 @@ public class AlbaraClientService {
         AlbaraClient albara = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
 
+        if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            throw new RuntimeException("No se puede editar un albarán entregado");
+        }
+
         albara.setClient(
                 clientRepo.findById(dto.getClientId())
                         .orElseThrow(() -> new RuntimeException("Cliente no encontrado"))
@@ -161,6 +165,13 @@ public class AlbaraClientService {
     }
 
     public void delete(Long id) {
+
+        AlbaraClient a = findById(id);
+
+        if (a.getEstat() == EstatAlbaraClient.LLIURAT) {
+            throw new RuntimeException("No se puede eliminar un albarán entregado");
+        }
+
         repo.deleteById(id);
     }
 
@@ -169,4 +180,24 @@ public class AlbaraClientService {
         a.setEstat(EstatAlbaraClient.LLIURAT);
         return repo.save(a);
     }
+    
+    public AlbaraClient cambiarEstat(Long id, EstatAlbaraClient estat) {
+
+    AlbaraClient albara = repo.findById(id)
+            .orElseThrow(() -> new RuntimeException("No encontrado"));
+
+    // 🚫 BLOQUEO: si ya está entregado no se puede modificar nada
+    if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+        throw new RuntimeException("No se puede modificar un albarán entregado");
+    }
+
+    // 🚫 BLOQUEO adicional: no permitir volver atrás si ya está entregado
+    if (estat == EstatAlbaraClient.PENDENT && albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+        throw new RuntimeException("No se puede revertir un albarán entregado");
+    }
+
+    albara.setEstat(estat);
+
+    return repo.save(albara);
+}
 }
