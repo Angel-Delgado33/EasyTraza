@@ -5,7 +5,10 @@
 package copernic.cat.easytraza.controller;
 
 import copernic.cat.easytraza.dtos.LotListDto;
+import copernic.cat.easytraza.entities.LiniaProduccio;
+import copernic.cat.easytraza.entities.Lot;
 import copernic.cat.easytraza.enums.EstatLot;
+import copernic.cat.easytraza.service.LiniaProduccioService;
 import copernic.cat.easytraza.service.LotService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,9 @@ public class LotController {
 
     @Autowired
     private LotService lotService;
+            
+    @Autowired
+    private LiniaProduccioService liniaService;
 
     @GetMapping
     public List<LotListDto> listarLots() {
@@ -43,5 +49,13 @@ public ResponseEntity<?> canviarEstat(
     return ResponseEntity.ok(
             lotService.cambiarEstado(id, estat, forzar)
     );
+}
+
+@GetMapping("/linia/{liniaId}")
+public ResponseEntity<List<Lot>> getByLinia(@PathVariable Long liniaId) {
+
+    LiniaProduccio linia = liniaService.findById(liniaId);
+
+    return ResponseEntity.ok(linia.getLots());
 }
 }

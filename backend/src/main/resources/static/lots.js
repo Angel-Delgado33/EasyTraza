@@ -3,6 +3,8 @@ const API = "/api/lots";
 function getToken() {
   return localStorage.getItem("token");
 }
+const urlParams = new URLSearchParams(window.location.search);
+const liniaId = urlParams.get("liniaId");
 
 function headers() {
   return {
@@ -45,13 +47,17 @@ window.onload = () => {
 /* ================= LOAD ================= */
 function cargarLots() {
 
-  fetch(API, { headers: headers() })
+  let url = API;
+
+  if (liniaId) {
+    url = `${API}/linia/${liniaId}`;
+  }
+
+  fetch(url, { headers: headers() })
     .then(r => r.json())
     .then(data => {
-
       lotsCache = data;
       filteredLots = data;
-
       renderTable();
     });
 }

@@ -15,4 +15,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface LotRepository extends JpaRepository<Lot, Long> {
     List<Lot> findByMateriaPrimaIdAndEstat(Long materiaId, EstatLot estat);
+    
+    List<Lot> findByEstat(EstatLot estat);
 }

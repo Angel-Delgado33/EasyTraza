@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Líneas de producción</title>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/liniesproduccio.css">
+
+  <script src="/liniesproduccio.js" defer></script>
+  <script src="/sidebar.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1>🏭 Líneas de producción</h1>
+
+    <!-- FILTROS -->
+    <div class="filters">
+
+      <input id="filterProducto" placeholder="Buscar producto...">
+
+      <input id="filterUsuari" placeholder="Buscar usuario...">
+
+    </div>
+
+    <!-- TABLA -->
+    <table>
+
+      <thead>
+        <tr>
+          <th onclick="ordenarPor('id')">
+            ID <span id="icon-id"></span>
+          </th>
+
+          <th onclick="ordenarPor('productoFinalNombre')">
+            Producto <span id="icon-productoFinalNombre"></span>
+          </th>
+
+          <th>
+            Cantidad
+          </th>
+
+          <th onclick="ordenarPor('usuariNombre')">
+            Usuario <span id="icon-usuariNombre"></span>
+          </th>
+
+          <th>
+            Albarán
+          </th>
+
+          <th>
+            Acciones
+          </th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaLinies"></tbody>
+
+    </table>
+
+  </div>
+</div>
+
+</body>
+</html>
