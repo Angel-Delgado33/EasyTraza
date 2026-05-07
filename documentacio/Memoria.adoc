@@ -65,6 +65,7 @@
 
 | Preparar integració amb OCR 
 | Revisió de l'esprint i correcció d'errors menors
+|-
 | 6
 |=====================================================================
 
