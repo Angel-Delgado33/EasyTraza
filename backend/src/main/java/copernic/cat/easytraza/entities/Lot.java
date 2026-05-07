@@ -4,6 +4,7 @@
  */
 package copernic.cat.easytraza.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import copernic.cat.easytraza.enums.EstatLot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,8 +14,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -22,13 +26,12 @@ import java.time.LocalDate;
  */
 @Entity
 public class Lot {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long loteId;  // el id real de la aplicación
 
     // Código o identificador del lote (proveniente del proveedor)
-    
     @Column(nullable = false)
     private String loteCodigo;
 
@@ -54,16 +57,20 @@ public class Lot {
     @Column(nullable = false)
     private String quantitat;
 
+    //relación con linea de producción
+    @ManyToMany(mappedBy = "lots")
+    @JsonIgnore
+    private List<LiniaProduccio> linies = new ArrayList<>();
+
     public Lot() {
     }
-    
+
     public AlbaraProveidor getAlbara() {
         return albara;
     }
 
     // Getters y setters
-    
-    public void setAlbara(AlbaraProveidor albara) {    
+    public void setAlbara(AlbaraProveidor albara) {
         this.albara = albara;
     }
 
@@ -82,8 +89,6 @@ public class Lot {
     public void setLoteCodigo(String loteCodigo) {
         this.loteCodigo = loteCodigo;
     }
-
-  
 
     public MateriaPrima getMateriaPrima() {
         return materiaPrima;
@@ -117,4 +122,11 @@ public class Lot {
         this.quantitat = quantitat;
     }
 
+    public List<LiniaProduccio> getLinies() {
+        return linies;
+    }
+
+    public void setLinies(List<LiniaProduccio> linies) {
+        this.linies = linies;
+    }
 }
