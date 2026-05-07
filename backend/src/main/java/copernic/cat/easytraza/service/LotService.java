@@ -10,6 +10,7 @@ import copernic.cat.easytraza.enums.EstatLot;
 import copernic.cat.easytraza.repository.LotRepository;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,14 +26,59 @@ public class LotService {
     private LotRepository lotRepository;
 
     @Transactional
-    public void cambiarEstado(Long lotId, EstatLot nouEstat) {
+    public CambioEstadoResponse cambiarEstado(Long lotId, EstatLot nouEstat, boolean forzarCierre) {
 
         Lot lot = lotRepository.findById(lotId)
                 .orElseThrow(() -> new RuntimeException("Lote no encontrado"));
 
-        lot.setEstat(nouEstat);
+        if (nouEstat == EstatLot.ABIERTO) {
 
+            List<Lot> abiertos = lotRepository
+                    .findByMateriaPrimaIdAndEstat(
+                            lot.getMateriaPrima().getId(),
+                            EstatLot.ABIERTO
+                    );
+
+            // buscar otros distintos al actual
+            boolean hayOtro = abiertos.stream()
+                    .anyMatch(l -> !l.getLoteId().equals(lotId));
+
+            // 🔴 CASO 1: hay conflicto y NO forzar → avisar frontend
+            if (hayOtro && !forzarCierre) {
+                return new CambioEstadoResponse(
+                        true,
+                        "YA_HAY_LOTE_ABIERTO"
+                );
+            }
+
+            // 🟡 CASO 2: hay conflicto y SÍ forzar → cerrar anteriores
+            if (hayOtro && forzarCierre) {
+
+                for (Lot l : abiertos) {
+                    if (!l.getLoteId().equals(lotId)) {
+                        l.setEstat(EstatLot.ACABADO);
+                        lotRepository.save(l);
+                    }
+                }
+            }
+        }
+
+        // 🟢 actualizar lote actual
+        lot.setEstat(nouEstat);
         lotRepository.save(lot);
+
+        return new CambioEstadoResponse(false, "OK");
+    }
+
+    // DTO de respuesta (puedes moverlo a carpeta dto si quieres)
+    public static class CambioEstadoResponse {
+        public boolean conflicto;
+        public String mensaje;
+
+        public CambioEstadoResponse(boolean conflicto, String mensaje) {
+            this.conflicto = conflicto;
+            this.mensaje = mensaje;
+        }
     }
 
     private LotListDto toListDto(Lot l) {
@@ -54,11 +100,11 @@ public class LotService {
 
         return dto;
     }
-    public List<LotListDto> findAll() {
 
-    return lotRepository.findAll()
-            .stream()
-            .map(this::toListDto)
-            .collect(Collectors.toList());
-}
+    public List<LotListDto> findAll() {
+        return lotRepository.findAll()
+                .stream()
+                .map(this::toListDto)
+                .collect(Collectors.toList());
+    }
 }

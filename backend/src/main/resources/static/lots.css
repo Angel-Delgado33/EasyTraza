@@ -224,3 +224,70 @@ tr:hover {
     font-size: 12px;
   }
 }
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.filters input,
+.filters select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.5);
+  color: white;
+}
+th {
+  cursor: pointer;
+  user-select: none;
+}
+
+th:hover {
+  color: var(--gold);
+}
+.autocomplete {
+  position: relative;
+  width: 250px;
+}
+
+#filterMateriaInput {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.5);
+  color: white;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+
+  background: #1a0f0a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.dropdown div {
+  padding: 8px;
+  cursor: pointer;
+}
+
+.dropdown div:hover {
+  background: rgba(255, 208, 0, 0.1);
+}
+
+.hidden {
+  display: none;
+}
+.modal.hidden {
+  display: none;
+}

@@ -32,7 +32,12 @@ function initSidebar() {
 ========================= */
 function setActivePage() {
 
-    const path = window.location.pathname.toLowerCase();
+    const path = window.location.pathname
+        .toLowerCase()
+        .split("/")
+        .pop()
+        .replace(".html", "");
+
     const buttons = document.querySelectorAll(".sidebar button");
 
     buttons.forEach(btn => {
@@ -40,7 +45,7 @@ function setActivePage() {
 
         const route = btn.dataset.route;
 
-        if (route && path.includes(route)) {
+        if (route && route === path) {
             btn.classList.add("active");
         }
     });
