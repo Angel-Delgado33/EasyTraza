@@ -1,4 +1,4 @@
-== Sprint 1
+== Sprint 2
 === Daily Standups
 
 ==== Divendres 17 d'Abril
@@ -51,4 +51,79 @@
 | Preparar integració amb OCR 
 | -
 | 4/3
+|=====================================================================
+
+== Sprint 3
+
+=== Daily Standups
+
+==== Divendres 24 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Preparar integració amb OCR 
+| Revisió de l'esprint i correcció d'errors menors
+| 6
+|=====================================================================
+
+==== Dilluns  27 Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|  Revisió de l'esprint i correcció d'errors menors
+| Començar amb l'inici/finalització de lots
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 29 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|  Començar amb l'inici/finalització de lots
+| Acabar la lógica d'inici/finalització de lots, fent que només un lot d'una materia primera pugui estar obert al mateix temps
+|-
+| 3
+|=====================================================================
+
+==== Dilluns 4 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la lógica d'inici/finalització de lots, fent que només un lot d'una materia primera pugui estar obert al mateix temps
+| Fer el crud de clients complert i començar el crud albará client
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 6 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Fer el crud de clients complert i començar el crud albará client
+| Acabar la lógica de albará client per a que la linea de producció creada estigui vinculada amb tots els lots oberts en el moment de la creació
+|-
+| 3
+|=====================================================================
+
+==== Dijous 7 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la lógica de albará client per a que la linea de producció creada estigui vinculada amb tots els lots oberts en el moment de la creació
+| Rematar UIX
+|-
+| 3/2
 |=====================================================================
