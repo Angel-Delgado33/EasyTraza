@@ -34,7 +34,7 @@ public class AlbaraClientService {
     private final ClientRepository clientRepo;
     private final ProductoFinalRepository productoRepo;
     private final UsuariRepository usuariRepo;
-    private final LiniaProduccioService liniaService; // 🔥 IMPORTANTE
+    private final LiniaProduccioService liniaService;
 
     public AlbaraClientService(
             AlbaraClientRepository repo,
@@ -50,9 +50,7 @@ public class AlbaraClientService {
         this.liniaService = liniaService;
     }
 
-    // =========================
-    // CREATE
-    // =========================
+    // ========================= CREATE =========================
     public AlbaraClient create(AlbaraClientDTO dto) {
 
         AlbaraClient albara = new AlbaraClient();
@@ -68,7 +66,7 @@ public class AlbaraClientService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
-        Usuari usuari = usuariRepo.findByEmail(email)
+        Usuari usuariLogueado = usuariRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         if (dto.getLinies() == null || dto.getLinies().isEmpty()) {
@@ -87,9 +85,15 @@ public class AlbaraClientService {
             );
 
             linia.setQuantitat(l.getQuantitat());
+
+            // 🔥 FIX REAL
+            Usuari usuari = (l.getUsuariId() != null)
+                    ? usuariRepo.findById(l.getUsuariId())
+                            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"))
+                    : usuariLogueado;
+
             linia.setUsuari(usuari);
 
-            // 🔥 AQUÍ es donde se asignan los LOTS correctamente
             linia = liniaService.asignarLotsAbiertos(linia);
 
             linia.setAlbaraClient(albara);
@@ -102,9 +106,7 @@ public class AlbaraClientService {
         return repo.save(albara);
     }
 
-    // =========================
-    // UPDATE
-    // =========================
+    // ========================= UPDATE =========================
     public AlbaraClient update(Long id, AlbaraClientDTO dto) {
 
         AlbaraClient albara = repo.findById(id)
@@ -124,7 +126,7 @@ public class AlbaraClientService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
-        Usuari usuari = usuariRepo.findByEmail(email)
+        Usuari usuariLogueado = usuariRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         List<LiniaProduccio> lineas = new ArrayList<>();
@@ -139,9 +141,15 @@ public class AlbaraClientService {
             );
 
             linia.setQuantitat(l.getQuantitat());
+
+            // 🔥 FIX REAL
+            Usuari usuari = (l.getUsuariId() != null)
+                    ? usuariRepo.findById(l.getUsuariId())
+                            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"))
+                    : usuariLogueado;
+
             linia.setUsuari(usuari);
 
-            // 🔥 MISMA REGLA QUE CREATE
             linia = liniaService.asignarLotsAbiertos(linia);
 
             linia.setAlbaraClient(albara);
@@ -180,24 +188,24 @@ public class AlbaraClientService {
         a.setEstat(EstatAlbaraClient.LLIURAT);
         return repo.save(a);
     }
-    
+
     public AlbaraClient cambiarEstat(Long id, EstatAlbaraClient estat) {
 
-    AlbaraClient albara = repo.findById(id)
-            .orElseThrow(() -> new RuntimeException("No encontrado"));
+        AlbaraClient albara = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("No encontrado"));
 
-    // 🚫 BLOQUEO: si ya está entregado no se puede modificar nada
-    if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
-        throw new RuntimeException("No se puede modificar un albarán entregado");
+        // 🚫 BLOQUEO: si ya está entregado no se puede modificar nada
+        if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            throw new RuntimeException("No se puede modificar un albarán entregado");
+        }
+
+        // 🚫 BLOQUEO adicional: no permitir volver atrás si ya está entregado
+        if (estat == EstatAlbaraClient.PENDENT && albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            throw new RuntimeException("No se puede revertir un albarán entregado");
+        }
+
+        albara.setEstat(estat);
+
+        return repo.save(albara);
     }
-
-    // 🚫 BLOQUEO adicional: no permitir volver atrás si ya está entregado
-    if (estat == EstatAlbaraClient.PENDENT && albara.getEstat() == EstatAlbaraClient.LLIURAT) {
-        throw new RuntimeException("No se puede revertir un albarán entregado");
-    }
-
-    albara.setEstat(estat);
-
-    return repo.save(albara);
-}
 }
