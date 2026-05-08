@@ -27,10 +27,10 @@ fetch("/sidebar.html")
 <div class="main-content">
   <div class="container">
 
-    <h1 id="titulo">Albarán cliente</h1>
+    <h1>Albarán cliente</h1>
 
     <!-- CLIENTE -->
-    <div class="form-group" id="clientGroup">
+    <div class="form-group">
       <label>Cliente</label>
       <select id="client"></select>
     </div>
@@ -39,6 +39,14 @@ fetch("/sidebar.html")
     <div class="form-group">
       <label>Fecha</label>
       <input type="datetime-local" id="dataHora">
+    </div>
+
+    <div class="form-group">
+      <label>Estado</label>
+      <select id="estat" onchange="cambiarEstado(this.value)">
+        <option value="PENDENT">PENDENT</option>
+        <option value="LLIURAT">LLIURAT</option>
+      </select>
     </div>
 
     <hr>

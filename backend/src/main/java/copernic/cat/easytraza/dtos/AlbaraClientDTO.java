@@ -4,6 +4,7 @@
  */
 package copernic.cat.easytraza.dtos;
 
+import copernic.cat.easytraza.enums.EstatAlbaraClient;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,6 +18,7 @@ public class AlbaraClientDTO {
     private Long clientId;
     private LocalDateTime dataHora;
     private List<LiniaProduccioDTO> linies;
+    private EstatAlbaraClient estat;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -29,4 +31,14 @@ public class AlbaraClientDTO {
 
     public List<LiniaProduccioDTO> getLinies() { return linies; }
     public void setLinies(List<LiniaProduccioDTO> linies) { this.linies = linies; }
+
+    public EstatAlbaraClient getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatAlbaraClient estat) {
+        this.estat = estat;
+    }
+    
+    
 }
