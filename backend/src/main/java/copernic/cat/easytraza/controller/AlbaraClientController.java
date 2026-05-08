@@ -122,4 +122,12 @@ public class AlbaraClientController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @GetMapping("/linies/lot/{lotId}")
+public ResponseEntity<List<LiniaProduccio>> getLiniesByLot(
+        @PathVariable Long lotId
+) {
+    return ResponseEntity.ok(
+            liniaService.findByLot(lotId)
+    );
+}
 }

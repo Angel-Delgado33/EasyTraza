@@ -1,16 +1,19 @@
 const API = "/api/lots";
 
 function getToken() {
-  return localStorage.getItem("token");
+    return localStorage.getItem("token");
 }
+
 const urlParams = new URLSearchParams(window.location.search);
+
 const liniaId = urlParams.get("liniaId");
+const lotId = urlParams.get("lotId");
 
 function headers() {
-  return {
-    "Authorization": "Bearer " + getToken(),
-    "Content-Type": "application/json"
-  };
+    return {
+        "Authorization": "Bearer " + getToken(),
+        "Content-Type": "application/json"
+    };
 }
 
 /* ================= STATE ================= */
@@ -24,284 +27,390 @@ let sortDir = "asc";
 let selectedMateriaId = null;
 
 let pendingChange = null;
+
 /* ================= INIT ================= */
 window.onload = () => {
 
-  cargarMaterias();
-  cargarLots();
+    cargarMaterias();
+    cargarLots();
 
-  document.getElementById("filterCodigo").addEventListener("input", applyFilters);
-  document.getElementById("filterEstado").addEventListener("change", applyFilters);
+    document.getElementById("filterCodigo")
+            .addEventListener("input", applyFilters);
 
-  const input = document.getElementById("filterMateriaInput");
+    document.getElementById("filterEstado")
+            .addEventListener("change", applyFilters);
 
-  input.addEventListener("input", (e) => {
-    if (!e.target.value) {
-      selectedMateriaId = null;
-      applyFilters();
-    }
-    filterMateriasDropdown();
-  });
+    const input = document.getElementById("filterMateriaInput");
+
+    input.addEventListener("input", (e) => {
+
+        if (!e.target.value) {
+            selectedMateriaId = null;
+            applyFilters();
+        }
+
+        filterMateriasDropdown();
+    });
 };
 
 /* ================= LOAD ================= */
 function cargarLots() {
 
-  let url = API;
+    let url = API;
 
-  if (liniaId) {
-    url = `${API}/linia/${liniaId}`;
-  }
+    if (liniaId) {
+        url = `${API}/linia/${liniaId}`;
+    }
 
-  fetch(url, { headers: headers() })
-    .then(r => r.json())
-    .then(data => {
-      lotsCache = data;
-      filteredLots = data;
-      renderTable();
-    });
+    fetch(url, {headers: headers()})
+            .then(r => r.json())
+            .then(data => {
+
+                lotsCache = data;
+                filteredLots = data;
+
+                renderTable();
+            });
 }
 
 function cargarMaterias() {
 
-  fetch("/api/materias-primas", { headers: headers() })
-    .then(r => r.json())
-    .then(data => {
-      materiasCache = data;
-    });
+    fetch("/api/materias-primas", {headers: headers()})
+            .then(r => r.json())
+            .then(data => {
+                materiasCache = data;
+            });
 }
 
 /* ================= FILTERS ================= */
 function applyFilters() {
 
-  const codigo = document.getElementById("filterCodigo").value.toLowerCase();
-  const estado = document.getElementById("filterEstado").value;
+    const codigo =
+            document.getElementById("filterCodigo")
+            .value.toLowerCase();
 
-  filteredLots = lotsCache.filter(l => {
+    const estado =
+            document.getElementById("filterEstado").value;
 
-    const matchCodigo = l.loteCodigo.toLowerCase().includes(codigo);
-    const matchEstado = !estado || l.estat === estado;
-    const matchMateria = !selectedMateriaId || l.materiaPrimaId == selectedMateriaId;
+    filteredLots = lotsCache.filter(l => {
 
-    return matchCodigo && matchEstado && matchMateria;
-  });
+        const matchCodigo =
+                l.loteCodigo.toLowerCase().includes(codigo);
 
-  renderTable();
+        const matchEstado =
+                !estado || l.estat === estado;
+
+        const matchMateria =
+                !selectedMateriaId ||
+                l.materiaPrimaId == selectedMateriaId;
+
+        return matchCodigo && matchEstado && matchMateria;
+    });
+
+    renderTable();
 }
 
 /* ================= MATERIA AUTOCOMPLETE ================= */
 function filterMateriasDropdown() {
 
-  const input = document.getElementById("filterMateriaInput").value.toLowerCase();
-  const dropdown = document.getElementById("materiaDropdown");
+    const input =
+            document.getElementById("filterMateriaInput")
+            .value.toLowerCase();
 
-  dropdown.innerHTML = "";
+    const dropdown =
+            document.getElementById("materiaDropdown");
 
-  if (!input) {
-    dropdown.classList.add("hidden");
-    return;
-  }
+    dropdown.innerHTML = "";
 
-  const results = materiasCache.filter(m =>
-    m.nombre.toLowerCase().includes(input)
-  );
+    if (!input) {
+        dropdown.classList.add("hidden");
+        return;
+    }
 
-  results.forEach(m => {
+    const results = materiasCache.filter(m =>
+        m.nombre.toLowerCase().includes(input)
+    );
 
-    const div = document.createElement("div");
-    div.className = "dropdown-item";
-    div.innerText = m.nombre;
+    results.forEach(m => {
 
-    div.onclick = () => {
+        const div = document.createElement("div");
 
-      selectedMateriaId = m.id;
-      document.getElementById("filterMateriaInput").value = m.nombre;
+        div.className = "dropdown-item";
+        div.innerText = m.nombre;
 
-      dropdown.classList.add("hidden");
+        div.onclick = () => {
 
-      applyFilters();
-    };
+            selectedMateriaId = m.id;
 
-    dropdown.appendChild(div);
-  });
+            document.getElementById("filterMateriaInput")
+                    .value = m.nombre;
 
-  dropdown.classList.remove("hidden");
+            dropdown.classList.add("hidden");
+
+            applyFilters();
+        };
+
+        dropdown.appendChild(div);
+    });
+
+    dropdown.classList.remove("hidden");
 }
 
 /* ================= TABLE ================= */
 function renderTable() {
 
-  const tbody = document.getElementById("tablaLots");
-  tbody.innerHTML = "";
+    const tbody = document.getElementById("tablaLots");
 
-  let data = [...filteredLots];
+    tbody.innerHTML = "";
 
-  if (sortField) {
-    data.sort((a, b) => {
+    let data = [...filteredLots];
 
-      let v1 = a[sortField];
-      let v2 = b[sortField];
+    if (sortField) {
 
-      if (typeof v1 === "string") v1 = v1.toLowerCase();
-      if (typeof v2 === "string") v2 = v2.toLowerCase();
+        data.sort((a, b) => {
 
-      if (v1 < v2) return sortDir === "asc" ? -1 : 1;
-      if (v1 > v2) return sortDir === "asc" ? 1 : -1;
-      return 0;
+            let v1 = a[sortField];
+            let v2 = b[sortField];
+
+            if (typeof v1 === "string")
+                v1 = v1.toLowerCase();
+
+            if (typeof v2 === "string")
+                v2 = v2.toLowerCase();
+
+            if (v1 < v2)
+                return sortDir === "asc" ? -1 : 1;
+
+            if (v1 > v2)
+                return sortDir === "asc" ? 1 : -1;
+
+            return 0;
+        });
+    }
+
+    data.forEach(l => {
+
+        tbody.innerHTML += `
+        <tr>
+
+            <td>${l.loteCodigo}</td>
+
+            <td>${l.materiaPrimaNombre}</td>
+
+            <td>${l.quantitat}</td>
+
+            <td>${l.dataConsumPreferent ?? "-"}</td>
+
+            <td>${renderEstado(l)}</td>
+
+            <td>
+
+                <button onclick="verAlbara(${l.albaraId})">
+                    Ver albarán
+                </button>
+
+                <button onclick="verLinies(${l.loteId})">
+                    Líneas producción
+                </button>
+
+            </td>
+
+        </tr>
+        `;
     });
-  }
 
-  data.forEach(l => {
-
-    tbody.innerHTML += `
-      <tr>
-        <td>${l.loteCodigo}</td>
-        <td>${l.materiaPrimaNombre}</td>
-        <td>${l.quantitat}</td>
-        <td>${l.dataConsumPreferent ?? "-"}</td>
-        <td>${renderEstado(l)}</td>
-        <td>
-          <button onclick="verAlbara(${l.albaraId})">Ver albarán</button>
-        </td>
-      </tr>
-    `;
-  });
-
-  updateHeaderIcons();
+    updateHeaderIcons();
 }
 
 /* ================= SORT ================= */
 function ordenarPor(field) {
 
-  if (sortField === field) {
-    sortDir = sortDir === "asc" ? "desc" : "asc";
-  } else {
-    sortField = field;
-    sortDir = "asc";
-  }
+    if (sortField === field) {
 
-  renderTable();
+        sortDir =
+                sortDir === "asc"
+                ? "desc"
+                : "asc";
+
+    } else {
+
+        sortField = field;
+        sortDir = "asc";
+    }
+
+    renderTable();
 }
 
 /* ================= HEADER ICONS ================= */
 function updateHeaderIcons() {
 
-  const fields = [
-    "loteCodigo",
-    "materiaPrimaNombre",
-    "dataConsumPreferent",
-    "estat"
-  ];
+    const fields = [
+        "loteCodigo",
+        "materiaPrimaNombre",
+        "dataConsumPreferent",
+        "estat"
+    ];
 
-  fields.forEach(f => {
+    fields.forEach(f => {
 
-    const el = document.getElementById("icon-" + f);
+        const el =
+                document.getElementById("icon-" + f);
 
-    if (!el) return;
+        if (!el)
+            return;
 
-    if (sortField !== f) {
-      el.innerText = "";
-    } else {
-      el.innerText = sortDir === "asc" ? "↑" : "↓";
-    }
-  });
+        if (sortField !== f) {
+            el.innerText = "";
+        } else {
+            el.innerText =
+                    sortDir === "asc"
+                    ? "↑"
+                    : "↓";
+        }
+    });
 }
 
 /* ================= ESTADO ================= */
 function renderEstado(l) {
 
-  if (l.estat === "ACABADO") {
-    return `<span class="badge acabado">ACABADO</span>`;
-  }
+    if (l.estat === "ACABADO") {
 
-  return `
+        return `
+        <span class="badge acabado">
+            ACABADO
+        </span>
+        `;
+    }
+
+    return `
     <select onchange="cambiarEstado(${l.loteId}, this.value)">
-      <option value="ABIERTO" ${l.estat === "ABIERTO" ? "selected" : ""}>ABIERTO</option>
-      <option value="DISPONIBLE" ${l.estat === "DISPONIBLE" ? "selected" : ""}>DISPONIBLE</option>
-      <option value="ACABADO">ACABADO</option>
+
+      <option value="ABIERTO"
+        ${l.estat === "ABIERTO" ? "selected" : ""}>
+        ABIERTO
+      </option>
+
+      <option value="DISPONIBLE"
+        ${l.estat === "DISPONIBLE" ? "selected" : ""}>
+        DISPONIBLE
+      </option>
+
+      <option value="ACABADO">
+        ACABADO
+      </option>
+
     </select>
-  `;
+    `;
 }
 
 /* ================= STATE ================= */
 function cambiarEstado(id, estat) {
 
-  fetch(`${API}/${id}/estat?estat=${estat}`, {
-    method: "PATCH",
-    headers: headers()
-  })
-    .then(r => r.json())
-    .then(res => {
-
-      // 🔴 CONFLICTO → abrir modal en vez de confirm()
-      if (res.conflicto) {
-
-        openEstadoModal(() => {
-
-          fetch(`${API}/${id}/estat?estat=${estat}&forzar=true`, {
-            method: "PATCH",
-            headers: headers()
-          })
-            .then(r => r.json())
-            .then(() => cargarLots());
-        });
-
-        return;
-      }
-
-      // 🟢 OK
-      cargarLots();
+    fetch(`${API}/${id}/estat?estat=${estat}`, {
+        method: "PATCH",
+        headers: headers()
     })
-    .catch(err => {
-      console.error("Error cambiando estado:", err.message);
-      showToast(err.message, "error");
-    });
+            .then(r => r.json())
+            .then(res => {
+
+                if (res.conflicto) {
+
+                    openEstadoModal(() => {
+
+                        fetch(
+                                `${API}/${id}/estat?estat=${estat}&forzar=true`,
+                                {
+                                    method: "PATCH",
+                                    headers: headers()
+                                }
+                        )
+                                .then(r => r.json())
+                                .then(() => cargarLots());
+                    });
+
+                    return;
+                }
+
+                cargarLots();
+            })
+            .catch(err => {
+
+                console.error(
+                        "Error cambiando estado:",
+                        err.message
+                        );
+
+                showToast(err.message, "error");
+            });
 }
+
 /* ================= RESET MATERIA ================= */
 function clearMateria() {
 
-  selectedMateriaId = null;
-  document.getElementById("filterMateriaInput").value = "";
-  document.getElementById("materiaDropdown").classList.add("hidden");
+    selectedMateriaId = null;
 
-  applyFilters();
+    document.getElementById("filterMateriaInput").value = "";
+
+    document.getElementById("materiaDropdown")
+            .classList.add("hidden");
+
+    applyFilters();
 }
 
 /* ================= ALBARÁN ================= */
 function verAlbara(id) {
-  window.location.href = `/albaranform.html?id=${id}&view=true`;
+
+    window.location.href =
+            `/albaranform.html?id=${id}&view=true`;
+}
+
+/* ================= VER LINEAS ================= */
+function verLinies(lotId) {
+
+    window.location.href =
+            `/liniesproduccio.html?lotId=${lotId}`;
 }
 
 /* ================= TOAST ================= */
 function showToast(msg, type = "success") {
 
-  const c = document.getElementById("toast-container");
+    const c = document.getElementById("toast-container");
 
-  const t = document.createElement("div");
-  t.className = `toast ${type}`;
-  t.innerText = msg;
+    const t = document.createElement("div");
 
-  c.appendChild(t);
-  setTimeout(() => t.remove(), 3000);
+    t.className = `toast ${type}`;
+    t.innerText = msg;
+
+    c.appendChild(t);
+
+    setTimeout(() => t.remove(), 3000);
 }
 
 /* ================= MODAL ================= */
 function openEstadoModal(onConfirm) {
 
-  pendingChange = onConfirm;
+    pendingChange = onConfirm;
 
-  const modal = document.getElementById("estadoModal");
-  modal.classList.remove("hidden");
+    const modal =
+            document.getElementById("estadoModal");
 
-  document.getElementById("confirmEstadoYes").onclick = () => {
-    modal.classList.add("hidden");
-    pendingChange?.();
-    pendingChange = null;
-  };
+    modal.classList.remove("hidden");
 
-  document.getElementById("confirmEstadoNo").onclick = () => {
-    modal.classList.add("hidden");
-    pendingChange = null;
-    cargarLots();
-  };
+    document.getElementById("confirmEstadoYes").onclick = () => {
+
+        modal.classList.add("hidden");
+
+        pendingChange?.();
+
+        pendingChange = null;
+    };
+
+    document.getElementById("confirmEstadoNo").onclick = () => {
+
+        modal.classList.add("hidden");
+
+        pendingChange = null;
+
+        cargarLots();
+    };
 }
