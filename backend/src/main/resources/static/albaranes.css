@@ -311,7 +311,6 @@ td button:last-child {
 
   width: 32px;
   height: 32px;
-
   border-radius: 50%;
   cursor: pointer;
 
@@ -320,6 +319,9 @@ td button:last-child {
   justify-content: center;
 
   font-weight: bold;
+  line-height: 1; 
+  padding: 0;     
+
   transition: 0.2s;
 }
 

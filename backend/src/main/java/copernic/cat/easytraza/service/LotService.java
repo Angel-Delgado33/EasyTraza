@@ -107,4 +107,15 @@ public class LotService {
                 .map(this::toListDto)
                 .collect(Collectors.toList());
     }
+    
+    public List<LotListDto> findByLinia(Long liniaId) {
+
+    return lotRepository.findAll()
+            .stream()
+            .filter(l -> l.getLinies() != null
+                    && l.getLinies().stream()
+                            .anyMatch(lp -> lp.getId().equals(liniaId)))
+            .map(this::toListDto)
+            .collect(Collectors.toList());
+}
 }

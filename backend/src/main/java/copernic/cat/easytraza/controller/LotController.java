@@ -8,6 +8,7 @@ import copernic.cat.easytraza.dtos.LotListDto;
 import copernic.cat.easytraza.entities.LiniaProduccio;
 import copernic.cat.easytraza.entities.Lot;
 import copernic.cat.easytraza.enums.EstatLot;
+import copernic.cat.easytraza.repository.LotRepository;
 import copernic.cat.easytraza.service.LiniaProduccioService;
 import copernic.cat.easytraza.service.LotService;
 import java.util.List;
@@ -30,7 +31,7 @@ public class LotController {
 
     @Autowired
     private LotService lotService;
-            
+
     @Autowired
     private LiniaProduccioService liniaService;
 
@@ -41,21 +42,23 @@ public class LotController {
 
     // 🔄 CAMBIAR ESTADO
     @PatchMapping("/{id}/estat")
-public ResponseEntity<?> canviarEstat(
-        @PathVariable Long id,
-        @RequestParam EstatLot estat,
-        @RequestParam(defaultValue = "false") boolean forzar) {
+    public ResponseEntity<?> canviarEstat(
+            @PathVariable Long id,
+            @RequestParam EstatLot estat,
+            @RequestParam(defaultValue = "false") boolean forzar) {
 
-    return ResponseEntity.ok(
-            lotService.cambiarEstado(id, estat, forzar)
-    );
-}
+        return ResponseEntity.ok(
+                lotService.cambiarEstado(id, estat, forzar)
+        );
+    }
 
-@GetMapping("/linia/{liniaId}")
-public ResponseEntity<List<Lot>> getByLinia(@PathVariable Long liniaId) {
+    @GetMapping("/linia/{liniaId}")
+    public ResponseEntity<List<LotListDto>> getByLinia(
+            @PathVariable Long liniaId
+    ) {
 
-    LiniaProduccio linia = liniaService.findById(liniaId);
-
-    return ResponseEntity.ok(linia.getLots());
-}
+        return ResponseEntity.ok(
+                lotService.findByLinia(liniaId)
+        );
+    }
 }

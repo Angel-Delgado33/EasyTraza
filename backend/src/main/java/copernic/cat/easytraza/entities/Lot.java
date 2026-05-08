@@ -129,4 +129,5 @@ public class Lot {
     public void setLinies(List<LiniaProduccio> linies) {
         this.linies = linies;
     }
+    
 }
