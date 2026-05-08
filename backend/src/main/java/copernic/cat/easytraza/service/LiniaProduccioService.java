@@ -181,4 +181,15 @@ public LiniaProduccio create(Long albaraId, LiniaProduccioDTO dto) {
 
     return linia;
 }
+    public List<LiniaProduccio> findByLot(Long lotId) {
+
+    return findAll()
+            .stream()
+            .filter(l ->
+                    l.getLots() != null &&
+                    l.getLots().stream()
+                            .anyMatch(lot -> lot.getLoteId().equals(lotId))
+            )
+            .toList();
+}
 }
