@@ -4,6 +4,9 @@
  */
 package copernic.cat.easytraza.controller;
 
+import copernic.cat.easytraza.dtos.ChangePasswordDto;
+import copernic.cat.easytraza.dtos.ForgotPasswordDto;
+import copernic.cat.easytraza.dtos.PerfilUpdateDto;
 import copernic.cat.easytraza.dtos.UsuariAdminDto;
 import copernic.cat.easytraza.dtos.UsuariCardDto;
 import copernic.cat.easytraza.dtos.UsuariCreateDto;
@@ -19,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.context.SecurityContextHolder;
+import copernic.cat.easytraza.dtos.ResetPasswordDto;
 
 /**
  *
@@ -71,5 +75,51 @@ public class UsuariController {
         service.delete(id, email);
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<Usuari> getMyProfile(Authentication auth) {
+
+        return ResponseEntity.ok(
+                service.getMyProfile(auth.getName())
+        );
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<Usuari> updateMyProfile(
+            Authentication auth,
+            @RequestBody PerfilUpdateDto dto) {
+
+        return ResponseEntity.ok(
+                service.updateMyProfile(auth.getName(), dto)
+        );
+    }
+
+    @PostMapping("/me/change-password")
+    public ResponseEntity<?> changePassword(
+            Authentication auth,
+            @RequestBody ChangePasswordDto dto) {
+
+        service.changePassword(auth.getName(), dto);
+
+        return ResponseEntity.ok(
+                Map.of("message", "Contraseña cambiada correctamente")
+        );
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordDto dto) {
+        service.generateResetToken(dto.getEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordDto dto) {
+
+        service.resetPassword(dto);
+
+        return ResponseEntity.ok(
+                Map.of("message", "Contraseña actualizada")
+        );
     }
 }

@@ -1,5 +1,6 @@
 const API = "/auth/users";
 const AUTH_API = "/auth/login";
+const FORGOT_API = "/api/usuaris/forgot-password";
 
 let usuariosCache = [];
 
@@ -149,5 +150,53 @@ document.getElementById("manualLoginBtn").onclick = () => {
 
         modal.remove();
         window.location.href = "/home.html";
+    };
+};
+
+
+
+document.getElementById("forgotPasswordBtn").onclick = () => {
+
+    const modal = document.createElement("div");
+    modal.classList.add("modal");
+
+    modal.innerHTML = `
+        <div class="modal-content">
+            <h2>Recuperar contraseña</h2>
+
+            <input type="email" id="forgot-email" placeholder="Introduce tu email">
+
+            <div class="modal-buttons">
+                <button id="cancel-forgot">Cancelar</button>
+                <button id="send-forgot" class="primary">Enviar enlace</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById("cancel-forgot").onclick = () => modal.remove();
+
+    document.getElementById("send-forgot").onclick = async () => {
+
+        const email = document.getElementById("forgot-email").value;
+
+        if (!email) {
+            alert("Introduce un email");
+            return;
+        }
+
+        const res = await fetch(FORGOT_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email })
+        });
+
+        if (res.ok) {
+            alert("Si el email existe, recibirás un enlace");
+            modal.remove();
+        } else {
+            alert("Error al enviar el correo");
+        }
     };
 };
