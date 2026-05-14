@@ -143,3 +143,10 @@ input, select {
     color: white;
     cursor: pointer;
 }
+#manualLoginBtn {
+    bottom: 80px;
+}
+
+#forgotPasswordBtn {
+    bottom: 20px;
+}
