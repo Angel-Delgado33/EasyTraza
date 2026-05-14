@@ -54,39 +54,41 @@ public class SecurityConfig {
     }
 
     @Bean
-public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-    http
-        .csrf(csrf -> csrf.disable())
-        .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authenticationProvider(authProvider())
-        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-        .authorizeHttpRequests(auth -> auth
+        http
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authProvider())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/usuaris/forgot-password").permitAll()
+                // 🔓 preflight
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // 🔓 auth endpoints
+                .requestMatchers("/auth/**").permitAll()
+                // 🔓 recuperar contraseña
+                .requestMatchers(
+                        "/api/usuaris/forgot-password",
+                        "/api/usuaris/reset-password"
+                ).permitAll()
+                // 🔓 frontend
+                .requestMatchers(
+                        "/*.html",
+                        "/*.js",
+                        "/*.css",
+                        "/favicon.ico",
+                        "/images/**"
+                ).permitAll()
+                // 🔥 API PROTEGIDA
+                .requestMatchers("/api/**").authenticated()
+                // 🔥 fallback final
+                .anyRequest().permitAll()
+                );
 
-            // 🔓 preflight
-            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+        return http.build();
+    }
 
-            // 🔓 auth endpoints
-            .requestMatchers("/auth/**").permitAll()
-
-            // 🔓 frontend
-            .requestMatchers(
-                "/*.html",
-                "/*.js",
-                "/*.css",
-                "/favicon.ico",
-                "/images/**"
-            ).permitAll()
-
-            // 🔥 API PROTEGIDA
-            .requestMatchers("/api/**").authenticated()
-
-            // 🔥 fallback final
-            .anyRequest().permitAll()
-        );
-
-    return http.build();
-}
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
