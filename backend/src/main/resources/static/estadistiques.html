@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estadísticas</title>
+
+    <link rel="stylesheet" href="/sidebar.css">
+    <link rel="stylesheet" href="/estadistiques.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="/sidebar.js" defer></script>
+    <script src="/estadistiques.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<div class="main-content">
+
+    <div class="top-bar">
+
+        <button id="prevMonth">←</button>
+
+        <h2 id="monthTitle">Mayo 2026</h2>
+
+        <button id="nextMonth">→</button>
+
+    </div>
+
+    <div class="chart-container">
+        <canvas id="salesChart"></canvas>
+    </div>
+
+</div>
+
+</body>
+</html>

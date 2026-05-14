@@ -40,6 +40,8 @@ public class AlbaraClient {
     @ManyToOne(optional = false)
     private Client client;
 
+    private LocalDateTime dataEntrega;
+
     @OneToMany(mappedBy = "albaraClient", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<LiniaProduccio> linies = new ArrayList<>();
@@ -56,8 +58,8 @@ public class AlbaraClient {
 
     //Getters Setters
     public AlbaraClient() {
-}
-    
+    }
+
     public Long getId() {
         return id;
     }
@@ -100,4 +102,13 @@ public class AlbaraClient {
             addLinia(l);
         }
     }
+
+    public LocalDateTime getDataEntrega() {
+        return dataEntrega;
+    }
+
+    public void setDataEntrega(LocalDateTime dataEntrega) {
+        this.dataEntrega = dataEntrega;
+    }
+
 }
