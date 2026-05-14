@@ -61,7 +61,12 @@ public class AlbaraClientService {
         );
 
         albara.setDataHora(dto.getDataHora());
-        albara.setEstat(EstatAlbaraClient.PENDENT);
+        albara.setEstat(
+                dto.getEstat() != null ? dto.getEstat() : EstatAlbaraClient.PENDENT
+        );
+        if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            albara.setDataEntrega(LocalDateTime.now());
+        }
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
@@ -159,6 +164,20 @@ public class AlbaraClientService {
 
         albara.setLinies(lineas);
 
+        // 🔥 actualizar estado
+        albara.setEstat(
+                dto.getEstat() != null
+                ? dto.getEstat()
+                : EstatAlbaraClient.PENDENT
+        );
+
+// 🔥 fecha entrega
+        if (albara.getEstat() == EstatAlbaraClient.LLIURAT
+                && albara.getDataEntrega() == null) {
+
+            albara.setDataEntrega(LocalDateTime.now());
+        }
+
         return repo.save(albara);
     }
 
@@ -186,6 +205,7 @@ public class AlbaraClientService {
     public AlbaraClient entregar(Long id) {
         AlbaraClient a = findById(id);
         a.setEstat(EstatAlbaraClient.LLIURAT);
+        a.setDataEntrega(LocalDateTime.now());
         return repo.save(a);
     }
 
@@ -194,14 +214,14 @@ public class AlbaraClientService {
         AlbaraClient albara = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
 
-        // 🚫 BLOQUEO: si ya está entregado no se puede modificar nada
+        // 🚫 si ya está entregado no se puede tocar nada
         if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
             throw new RuntimeException("No se puede modificar un albarán entregado");
         }
 
-        // 🚫 BLOQUEO adicional: no permitir volver atrás si ya está entregado
-        if (estat == EstatAlbaraClient.PENDENT && albara.getEstat() == EstatAlbaraClient.LLIURAT) {
-            throw new RuntimeException("No se puede revertir un albarán entregado");
+        // 🔥 si pasa a LLIURAT → guardar fecha de entrega
+        if (estat == EstatAlbaraClient.LLIURAT && albara.getDataEntrega() == null) {
+            albara.setDataEntrega(LocalDateTime.now());
         }
 
         albara.setEstat(estat);

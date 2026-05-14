@@ -63,41 +63,53 @@ async function cargarUsuaris() {
 /* ================= CARGAR ================= */
 function cargarAlbara(id) {
 
-    fetch(`${API}/${id}`, {headers: headers()})
-            .then(r => r.json())
-            .then(a => {
+    fetch(`${API}/${id}`, { headers: headers() })
+        .then(r => r.json())
+        .then(a => {
 
-                albara = a;
+            albara = a;
 
-                document.getElementById("client").value = a.client?.id || "";
-                document.getElementById("dataHora").value = a.dataHora?.slice(0, 16);
-                document.getElementById("estat").value = a.estat;
+            document.getElementById("client").value =
+                a.client?.id || "";
 
-                lineas = (a.linies || []).map(l => ({
-                        productoFinalId: l.productoFinal?.id || "",
-                        quantitat: l.quantitat || 1,
-                        usuariId: l.usuari?.id || ""
-                    }));
+            document.getElementById("dataHora").value =
+                a.dataHora?.slice(0, 16);
 
-                renderLineas();
-                aplicarModo();
-            });
+            document.getElementById("estat").value =
+                a.estat || "PENDENT";
+
+            // 🔥 si está entregado → abrir automáticamente en modo visualización
+            if (a.estat === "LLIURAT") {
+
+                document.getElementById("btnGuardar").style.display = "none";
+                document.getElementById("btnAddLinea").style.display = "none";
+
+                ["client", "dataHora", "estat"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.disabled = true;
+                });
+            }
+
+            lineas = (a.linies || []).map(l => ({
+                productoFinalId: l.productoFinal?.id || "",
+                quantitat: l.quantitat || 1,
+                usuariId: l.usuari?.id || ""
+            }));
+
+            renderLineas();
+
+            // 🔥 bloquear inputs de líneas también
+            if (a.estat === "LLIURAT") {
+
+                document.querySelectorAll(
+                    "#lineasContainer select, #lineasContainer input, #lineasContainer button"
+                ).forEach(el => el.disabled = true);
+            }
+
+            aplicarModo();
+        });
 }
 
-/* ================= ESTADO ================= */
-function cambiarEstado(estat) {
-
-    fetch(`${API}/${albaraId}/estat?estat=${estat}`, {
-        method: "PUT",
-        headers: headers()
-    })
-            .then(r => r.json())
-            .then(a => {
-                albara = a;
-                aplicarModo();
-            })
-            .catch(() => alert("Error cambiando estado"));
-}
 
 /* ================= MODO ================= */
 function aplicarModo() {
@@ -183,6 +195,7 @@ function guardar() {
     const dto = {
         clientId: document.getElementById("client").value,
         dataHora: document.getElementById("dataHora").value,
+        estat: document.getElementById("estat").value, 
         linies: lineas
     };
 
@@ -191,9 +204,8 @@ function guardar() {
         headers: headers(),
         body: JSON.stringify(dto)
     })
-            .then(r => {
-                if (!r.ok)
-                    throw new Error();
-                location.href = "/albaranesclient.html";
-            });
+    .then(r => {
+        if (!r.ok) throw new Error();
+        location.href = "/albaranesclient.html";
+    });
 }
