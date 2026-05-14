@@ -128,3 +128,56 @@
 |-
 | 3/2
 |=====================================================================
+
+== Sprint 4
+=== Daily Standups
+
+==== Divendres 8 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Rematar UIX
+| Començar a implementar la funcionalitat per a editar perfil
+|-
+| 6
+|=====================================================================
+
+==== Dilluns 11 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar a implementar la funcionalitat per a editar perfil
+| Acabar la implementació de la funcionalitat editar perfil i implementar la de recuperar contrasenya
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 13 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la implementació de la funcionalitat editar perfil i implementar la de recuperar contrasenya
+| Començar amb el gráfic de productes venuts
+|-
+| 3
+|=====================================================================
+
+==== Dijous 14 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar amb el gráfic de productes venuts
+| Rematar el gráfic i començar a implementar la identificació mobile
+|-
+| 4/1
+|=====================================================================
+
+
