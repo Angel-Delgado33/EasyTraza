@@ -16,9 +16,11 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun login(email: String): String {
+
         val response = api.login(
-            LoginRequest(email, "1234") // password dummy
+            mapOf("email" to email)
         )
+
         return response.token
     }
 }

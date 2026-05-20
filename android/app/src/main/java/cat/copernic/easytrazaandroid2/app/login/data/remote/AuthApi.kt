@@ -12,6 +12,8 @@ interface AuthApi {
     @GET("/auth/users")
     suspend fun getUsers(): List<UserDto>
 
-    @POST("/auth/login")
-    suspend fun login(@Body request: LoginRequest): LoginResponse
+
+
+    @POST("/auth/mobile-login")
+    suspend fun login(@Body request: Map<String, String>): LoginResponse
 }
