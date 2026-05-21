@@ -6,7 +6,7 @@ import cat.copernic.easytrazaandroid2.app.login.domain.usecase.GetUsersUseCase
 import cat.copernic.easytrazaandroid2.app.login.domain.usecase.LoginUseCase
 import cat.copernic.easytrazaandroid2.app.settings.data.GetIpUseCase
 import cat.copernic.easytrazaandroid2.app.settings.data.IpPreferences
-import cat.copernic.easytrazaandroid2.app.settings.data.RepositoryProvider
+import cat.copernic.easytrazaandroid2.app.data.remote.RepositoryProvider
 import cat.copernic.easytrazaandroid2.app.settings.data.SetIpUseCase
 
 class LoginViewModelFactory(

@@ -7,7 +7,7 @@ import cat.copernic.easytrazaandroid2.app.login.domain.usecase.LoginUseCase
 import cat.copernic.easytrazaandroid2.app.login.presentation.state.LoginState
 import cat.copernic.easytrazaandroid2.app.settings.data.GetIpUseCase
 import cat.copernic.easytrazaandroid2.app.settings.data.IpPreferences
-import cat.copernic.easytrazaandroid2.app.settings.data.RepositoryProvider
+import cat.copernic.easytrazaandroid2.app.data.remote.RepositoryProvider
 import cat.copernic.easytrazaandroid2.app.settings.data.SetIpUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,7 +45,7 @@ class LoginViewModel(
             _state.value = _state.value.copy(loading = true)
 
             try {
-                val repo = repoProvider.authRepository()
+                val repo = repoProvider.authRepository
                 val users = GetUsersUseCase(repo)()
 
                 _state.value = _state.value.copy(
@@ -66,11 +66,18 @@ class LoginViewModel(
     fun login(email: String, onSuccess: (String) -> Unit) {
         viewModelScope.launch {
             try {
-                val repo = repoProvider.authRepository()
+                val repo = repoProvider.authRepository
                 val token = LoginUseCase(repo)(email)
+
+                // 🔥 GUARDAR TOKEN GLOBAL
+                cat.copernic.easytrazaandroid2.app.data.remote.SessionManager.token = token
+
                 onSuccess(token)
+
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Error login")
+                _state.value = _state.value.copy(
+                    error = e.message ?: "Error login"
+                )
             }
         }
     }
