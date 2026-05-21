@@ -13,7 +13,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
-
 /**
  *
  * @author angel
@@ -71,13 +70,38 @@ public class AuthController {
                 )
         ));
     }
+
     //vista tipo netflix en el login
     @GetMapping("/users")
-public List getLoginUsers() {
-    return repo.findAll().stream().map(u -> Map.of(
-            "id", u.getId(),
-            "nombreCompleto", u.getNombreCompleto(),
-            "email", u.getEmail()
-    )).toList();
-}
+    public List getLoginUsers() {
+        return repo.findAll().stream().map(u -> Map.of(
+                "id", u.getId(),
+                "nombreCompleto", u.getNombreCompleto(),
+                "email", u.getEmail()
+        )).toList();
+    }
+
+    @PostMapping("/mobile-login")
+    public ResponseEntity<?> mobileLogin(@RequestBody Map<String, String> body) {
+
+        String email = body.get("email");
+
+        Usuari user = repo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        String token = jwtService.generateToken(
+                user.getEmail(),
+                user.getRol().name()
+        );
+
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "user", Map.of(
+                        "id", user.getId(),
+                        "nombreCompleto", user.getNombreCompleto(),
+                        "email", user.getEmail(),
+                        "rol", user.getRol()
+                )
+        ));
+    }
 }
