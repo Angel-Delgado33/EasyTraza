@@ -180,4 +180,53 @@
 | 4/1
 |=====================================================================
 
+== Sprint 5
+=== Daily Standups
 
+==== Divendres 15 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Rematar el gráfic i començar a implementar la identificació mobile
+| Acabar l'implementació de la identificació mobile
+|-
+| 6
+|=====================================================================
+
+==== Dilluns 18 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Acabar l'implementació de la identificació mobile
+| Començar  el llistat de lots a la part mobile
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 20 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Començar  el llistat de lots a la part mobile
+| Implementar el canvi d'estat dels lots al llistat
+|-
+| 3
+|=====================================================================
+
+==== Dijous 21 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Implementar el canvi d'estat dels lots al llistat
+| Afegir filtres de búsqueda al llistat de lots
+|-
+| 4
+|=====================================================================
