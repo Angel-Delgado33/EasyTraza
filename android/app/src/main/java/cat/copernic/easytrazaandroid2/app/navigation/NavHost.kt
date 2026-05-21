@@ -6,11 +6,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import cat.copernic.easytrazaandroid2.app.login.presentation.screen.LoginScreen
 import cat.copernic.easytrazaandroid2.app.login.presentation.viewmodel.LoginViewModel
-import cat.copernic.easytrazaandroid2.app.lot.presentation.screen.LotScreen
 import cat.copernic.easytrazaandroid2.app.lot.presentation.viewmodel.LotViewModel
 import cat.copernic.easytrazaandroid2.app.settings.presentation.screen.SettingsScreen
 import cat.copernic.easytrazaandroid2.app.settings.presentation.viewmodel.SettingsViewModel
-
+import cat.copernic.easytrazaandroid2.app.data.remote.SessionManager
 
 @Composable
 fun AppNavHost(
@@ -31,7 +30,7 @@ fun AppNavHost(
             LoginScreen(
                 viewModel = loginViewModel,
                 onLogged = {
-                    navController.navigate("lots") {
+                    navController.navigate("main") {
                         popUpTo("login") { inclusive = true }
                     }
                 },
@@ -41,10 +40,18 @@ fun AppNavHost(
             )
         }
 
-        // ================= LOTS (PANTALLA PRINCIPAL) =================
-        composable("lots") {
-            LotScreen(
-                viewModel = lotViewModel
+        // ================= MAIN (BOTTOM NAV APP) =================
+        composable("main") {
+            MainScreen(
+                lotViewModel = lotViewModel,
+                onLogout = {
+
+                    SessionManager.token = null
+
+                    navController.navigate("login") {
+                        popUpTo(0)
+                    }
+                }
             )
         }
 
