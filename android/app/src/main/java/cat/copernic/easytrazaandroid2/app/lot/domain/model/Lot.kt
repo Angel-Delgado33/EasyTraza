@@ -7,5 +7,6 @@ data class Lot(
     val cantidad: String,
     val caducidad: String?,
     val estado: String,
-    val albaraId: Long?
+    val albaraId: Long?,
+    val dataEntradaAlbara: String?
 )

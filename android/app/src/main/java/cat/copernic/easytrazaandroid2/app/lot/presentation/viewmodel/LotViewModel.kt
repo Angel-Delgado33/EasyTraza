@@ -28,13 +28,16 @@ class LotViewModel(
 
                 _state.value = _state.value.copy(
                     lots = data,
+                    filteredLots = data,
                     loading = false
                 )
+
+                applyFilters()
 
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     loading = false,
-                    error = e.message ?: "Error"
+                    error = null
                 )
             }
         }
@@ -42,28 +45,15 @@ class LotViewModel(
 
     fun changeLotState(id: Long, newState: String, force: Boolean = false) {
         viewModelScope.launch {
-            try {
+            val response = changeState(id, newState, force)
 
-                val response = changeState(id, newState, force)
-
-                if (response.conflicto) {
-
-                    pendingChange = Triple(id, newState, true)
-
-                    _state.value = _state.value.copy(
-                        showConfirmDialog = true,
-                        error = response.mensaje
-                    )
-                    return@launch
-                }
-
-                loadLots()
-
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    error = "Error cambiando estado"
-                )
+            if (response.conflicto) {
+                pendingChange = Triple(id, newState, true)
+                _state.value = _state.value.copy(showConfirmDialog = true)
+                return@launch
             }
+
+            loadLots()
         }
     }
 
@@ -71,12 +61,7 @@ class LotViewModel(
         val pending = pendingChange ?: return
 
         viewModelScope.launch {
-            changeLotState(
-                id = pending.first,
-                newState = pending.second,
-                force = true
-            )
-
+            changeLotState(pending.first, pending.second, true)
             pendingChange = null
             _state.value = _state.value.copy(showConfirmDialog = false)
         }
@@ -85,5 +70,66 @@ class LotViewModel(
     fun dismissConfirm() {
         pendingChange = null
         _state.value = _state.value.copy(showConfirmDialog = false)
+    }
+
+    // ================= FILTERS =================
+
+    fun updateSearch(text: String) {
+        _state.value = _state.value.copy(searchText = text)
+        applyFilters()
+    }
+
+    fun updateEstado(estado: String?) {
+        _state.value = _state.value.copy(selectedEstado = estado)
+        applyFilters()
+    }
+
+    fun updateMateria(text: String) {
+        _state.value = _state.value.copy(selectedMateria = text)
+        applyFilters()
+    }
+
+    fun updateFechaEntrada(fecha: String) {
+        _state.value = _state.value.copy(selectedFechaEntrada = fecha)
+        applyFilters()
+    }
+
+    fun applyFilters() {
+
+        val state = _state.value
+
+        val filtered = state.lots.filter { lot ->
+
+            val matchCodigo =
+                state.searchText.isBlank() ||
+                        lot.codigo.contains(state.searchText, true)
+
+            val matchMateria =
+                state.selectedMateria.isBlank() ||
+                        lot.materia.contains(state.selectedMateria, true)
+
+            val matchEstado =
+                state.selectedEstado == null ||
+                        lot.estado == state.selectedEstado
+
+            val matchFecha =
+                state.selectedFechaEntrada.isBlank() ||
+                        lot.dataEntradaAlbara == state.selectedFechaEntrada
+
+            matchCodigo && matchMateria && matchEstado && matchFecha
+        }
+
+        _state.value = state.copy(filteredLots = filtered)
+    }
+    fun clearFilters() {
+
+        _state.value = _state.value.copy(
+            searchText = "",
+            selectedEstado = null,
+            selectedMateria = "",
+            selectedFechaEntrada = ""
+        )
+
+        applyFilters()
     }
 }

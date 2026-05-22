@@ -97,6 +97,8 @@ public class LotService {
 
         dto.setQuantitat(l.getQuantitat());
         dto.setDataConsumPreferent(l.getDataConsumPreferent());
+        
+        dto.setDataEntradaAlbara(l.getAlbara().getDataEntrada());
 
         return dto;
     }
@@ -118,4 +120,5 @@ public class LotService {
             .map(this::toListDto)
             .collect(Collectors.toList());
 }
+    
 }

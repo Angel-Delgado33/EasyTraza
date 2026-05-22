@@ -7,5 +7,6 @@ data class LotDto(
     val quantitat: String,
     val dataConsumPreferent: String?,
     val estat: String,
-    val albaraId: Long?
+    val albaraId: Long?,
+    val dataEntradaAlbara: String?
 )
