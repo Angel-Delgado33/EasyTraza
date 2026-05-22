@@ -27,6 +27,8 @@ public class LotListDto {
     private String quantitat;
 
     private LocalDate dataConsumPreferent;
+    
+    private LocalDate dataEntradaAlbara;
 
     // getters y setters
 
@@ -100,6 +102,14 @@ public class LotListDto {
 
     public void setDataConsumPreferent(LocalDate dataConsumPreferent) {
         this.dataConsumPreferent = dataConsumPreferent;
+    }
+
+    public LocalDate getDataEntradaAlbara() {
+        return dataEntradaAlbara;
+    }
+
+    public void setDataEntradaAlbara(LocalDate dataEntradaAlbara) {
+        this.dataEntradaAlbara = dataEntradaAlbara;
     }
     
 }

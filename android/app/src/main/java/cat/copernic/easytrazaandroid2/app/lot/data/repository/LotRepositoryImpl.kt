@@ -11,7 +11,8 @@ class LotRepositoryImpl(
 ) : LotRepository {
 
     override suspend fun getLots(): List<Lot> {
-        return api.getLots().map { it.toDomain() }
+        return api.getLots()
+            .map { it.toDomain() }
     }
 
     override suspend fun changeState(
@@ -21,5 +22,4 @@ class LotRepositoryImpl(
     ): ChangeStateResponse {
         return api.changeState(id, state, force)
     }
-
 }
