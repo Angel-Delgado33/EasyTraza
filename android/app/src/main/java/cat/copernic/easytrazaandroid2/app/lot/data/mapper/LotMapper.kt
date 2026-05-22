@@ -13,6 +13,7 @@ fun LotDto.toDomain(): Lot {
         cantidad = quantitat,
         caducidad = dataConsumPreferent,
         estado = estat,
-        albaraId = albaraId
+        albaraId = albaraId,
+        dataEntradaAlbara = dataEntradaAlbara
     )
 }
