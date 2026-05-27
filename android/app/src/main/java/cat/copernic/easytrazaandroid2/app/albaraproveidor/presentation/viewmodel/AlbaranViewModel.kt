@@ -211,7 +211,7 @@ class AlbaranViewModel(
                     loading = false,
                     success = true,
                     error = null,
-                    draft = AlbaranDraft() // 🔥 limpia todo el formulario
+                    draft = AlbaranDraft()
                 )
             }.onFailure {
                 _state.value = _state.value.copy(
