@@ -31,6 +31,26 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 /**
+ * Servicio encargado de la gestión de usuarios del sistema.
+ *
+ * <p>
+ * Incluye operaciones CRUD, gestión de perfil de usuario, cambio de contraseña
+ * y sistema de recuperación de contraseña mediante tokens enviados por
+ * email.</p>
+ *
+ * <p>
+ * Este servicio integra seguridad con Spring Security y envío de correos
+ * mediante {@link org.springframework.mail.javamail.JavaMailSender}.</p>
+ *
+ * <p>
+ * Funcionalidades principales:
+ * <ul>
+ * <li>Gestión de usuarios (crear, actualizar, eliminar)</li>
+ * <li>Gestión de perfil personal</li>
+ * <li>Cambio de contraseña autenticado</li>
+ * <li>Recuperación de contraseña mediante token</li>
+ * </ul>
+ * </p>
  *
  * @author angel
  */
@@ -49,8 +69,11 @@ public class UsuariService {
     @Autowired
     private JavaMailSender mailSender;
 
-
-    /* ===== GET ALL ===== */
+    /**
+     * Obtiene todos los usuarios del sistema en formato DTO de administración.
+     *
+     * @return lista de {@link UsuariAdminDto}
+     */
     public List<UsuariAdminDto> getAll() {
         return repo.findAll()
                 .stream()
@@ -63,13 +86,34 @@ public class UsuariService {
                 .toList();
     }
 
-    /* ===== GET BY ID ===== */
+    /**
+     * Obtiene un usuario por su identificador.
+     *
+     * @param id identificador del usuario
+     * @return entidad {@link Usuari}
+     * @throws ResponseStatusException si el usuario no existe
+     */
     public Usuari getById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
 
-    /* ===== CREATE ===== */
+    /**
+     * Crea un nuevo usuario en el sistema.
+     *
+     * <p>
+     * Validaciones:
+     * <ul>
+     * <li>La contraseña es obligatoria</li>
+     * <li>El rol es obligatorio</li>
+     * <li>El email no puede repetirse</li>
+     * </ul>
+     * </p>
+     *
+     * @param u usuario a crear
+     * @return usuario guardado
+     * @throws ResponseStatusException si los datos no son válidos
+     */
     public Usuari create(Usuari u) {
 
         if (u.getPassword() == null || u.getPassword().isBlank()) {
@@ -89,7 +133,16 @@ public class UsuariService {
         return repo.save(u);
     }
 
-    /* ===== UPDATE ===== */
+    /**
+     * Actualiza un usuario existente.
+     *
+     * <p>
+     * Permite cambiar datos personales y contraseña opcionalmente.</p>
+     *
+     * @param id identificador del usuario
+     * @param dto datos de actualización
+     * @return usuario actualizado
+     */
     public Usuari update(Long id, UsuariUpdateDto dto) {
 
         Usuari existing = repo.findById(id)
@@ -111,7 +164,20 @@ public class UsuariService {
         return repo.save(existing);
     }
 
-    /* ===== DELETE ===== */
+    /**
+     * Elimina un usuario del sistema con restricciones de seguridad.
+     *
+     * <p>
+     * No permite:
+     * <ul>
+     * <li>Eliminarse a sí mismo</li>
+     * <li>Eliminar el usuario administrador principal</li>
+     * </ul>
+     * </p>
+     *
+     * @param id identificador del usuario a eliminar
+     * @param currentEmail email del usuario autenticado
+     */
     public void delete(Long id, String currentEmail) {
 
         Usuari userToDelete = repo.findById(id)
@@ -129,11 +195,24 @@ public class UsuariService {
         repo.deleteById(id);
     }
 
+    /**
+     * Obtiene el perfil del usuario autenticado.
+     *
+     * @param email email del usuario autenticado
+     * @return entidad {@link Usuari}
+     */
     public Usuari getMyProfile(String email) {
         return repo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }
 
+    /**
+     * Actualiza el perfil del usuario autenticado.
+     *
+     * @param currentEmail email del usuario autenticado
+     * @param dto datos del perfil
+     * @return usuario actualizado
+     */
     public Usuari updateMyProfile(String currentEmail, PerfilUpdateDto dto) {
 
         Usuari user = repo.findByEmail(currentEmail)
@@ -150,6 +229,13 @@ public class UsuariService {
         return repo.save(user);
     }
 
+    /**
+     * Cambia la contraseña del usuario autenticado.
+     *
+     * @param email email del usuario
+     * @param dto datos de cambio de contraseña
+     * @throws RuntimeException si la contraseña actual no es correcta
+     */
     public void changePassword(String email, ChangePasswordDto dto) {
 
         Usuari user = repo.findByEmail(email)
@@ -163,6 +249,21 @@ public class UsuariService {
 
         repo.save(user);
     }
+
+    /**
+     * Genera un token de recuperación de contraseña y lo envía por email.
+     *
+     * <p>
+     * Si el usuario existe:
+     * <ul>
+     * <li>Elimina tokens anteriores</li>
+     * <li>Genera un nuevo token con expiración de 1 hora</li>
+     * <li>Envía un correo con el enlace de recuperación</li>
+     * </ul>
+     * </p>
+     *
+     * @param email email del usuario
+     */
 
     @Transactional
     public void generateResetToken(String email) {
@@ -205,6 +306,15 @@ public class UsuariService {
         mailSender.send(message);
     }
 
+    /**
+     * Restablece la contraseña usando un token válido.
+     *
+     * <p>
+     * Valida que el token exista y no haya expirado.</p>
+     *
+     * @param dto datos del restablecimiento (token + nueva contraseña)
+     * @throws RuntimeException si el token es inválido o expirado
+     */
     public void resetPassword(ResetPasswordDto dto) {
 
         PasswordResetToken token = tokenRepo.findByToken(dto.getToken())

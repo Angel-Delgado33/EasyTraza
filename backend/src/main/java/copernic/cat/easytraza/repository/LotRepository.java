@@ -10,11 +10,28 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
+ * Repositorio JPA para la entidad {@link Lot}.
  *
- * @author angel
+ * <p>
+ * Permite realizar operaciones CRUD y consultas específicas sobre los lotes del
+ * sistema.</p>
  */
 public interface LotRepository extends JpaRepository<Lot, Long> {
+
+    /**
+     * Obtiene los lotes filtrados por materia prima y estado.
+     *
+     * @param materiaId identificador de la materia prima
+     * @param estat estado del lote
+     * @return lista de lotes que cumplen los filtros
+     */
     List<Lot> findByMateriaPrimaIdAndEstat(Long materiaId, EstatLot estat);
-    
+
+    /**
+     * Obtiene todos los lotes que tienen un determinado estado.
+     *
+     * @param estat estado del lote
+     * @return lista de lotes con ese estado
+     */
     List<Lot> findByEstat(EstatLot estat);
 }

@@ -17,8 +17,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * Entidad que representa un usuario del sistema.
  *
- * @author angel
+ * <p>Un usuario puede tener distintos roles definidos en {@link UsuariRol}
+ * y se utiliza para la autenticación, autorización y trazabilidad de acciones
+ * dentro del sistema.</p>
  */
 @Entity
 public class Usuari {

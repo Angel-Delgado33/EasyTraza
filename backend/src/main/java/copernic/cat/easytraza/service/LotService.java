@@ -10,12 +10,25 @@ import copernic.cat.easytraza.enums.EstatLot;
 import copernic.cat.easytraza.repository.LotRepository;
 import jakarta.transaction.Transactional;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio encargado de la gestión de lotes.
+ *
+ * <p>
+ * Proporciona operaciones para consultar lotes, transformar entidades a DTOs y
+ * gestionar cambios de estado con reglas de negocio específicas.
+ *
+ * <p>
+ * Incluye lógica importante como:
+ * <ul>
+ * <li>Control de lotes abiertos por materia prima</li>
+ * <li>Bloqueo de conflictos al abrir múltiples lotes</li>
+ * <li>Cierre automático de lotes en caso de forzado</li>
+ * <li>Transformación a DTO para listado</li>
+ * </ul>
  *
  * @author angel
  */
@@ -25,6 +38,27 @@ public class LotService {
     @Autowired
     private LotRepository lotRepository;
 
+    /**
+     * Cambia el estado de un lote aplicando reglas de negocio.
+     *
+     * <p>
+     * Reglas principales:
+     * <ul>
+     * <li>Solo puede existir un lote ABIERTO por materia prima</li>
+     * <li>Si ya hay otro lote abierto:
+     * <ul>
+     * <li>Si no se fuerza el cierre → devuelve conflicto</li>
+     * <li>Si se fuerza → cierra los lotes anteriores automáticamente</li>
+     * </ul>
+     * </li>
+     * </ul>
+     *
+     * @param lotId identificador del lote a modificar
+     * @param nouEstat nuevo estado del lote
+     * @param forzarCierre indica si se deben cerrar otros lotes abiertos
+     * @return respuesta indicando si hubo conflicto y mensaje asociado
+     * @throws RuntimeException si el lote no existe
+     */
     @Transactional
     public CambioEstadoResponse cambiarEstado(Long lotId, EstatLot nouEstat, boolean forzarCierre) {
 
@@ -70,8 +104,14 @@ public class LotService {
         return new CambioEstadoResponse(false, "OK");
     }
 
-    // DTO de respuesta (puedes moverlo a carpeta dto si quieres)
+    /**
+     * DTO de respuesta para el cambio de estado de un lote.
+     *
+     * <p>
+     * Indica si hubo conflicto y un mensaje informativo.
+     */
     public static class CambioEstadoResponse {
+
         public boolean conflicto;
         public String mensaje;
 
@@ -81,6 +121,12 @@ public class LotService {
         }
     }
 
+    /**
+     * Convierte una entidad {@link Lot} en un {@link LotListDto}.
+     *
+     * @param l entidad lote
+     * @return DTO con información resumida del lote
+     */
     private LotListDto toListDto(Lot l) {
 
         LotListDto dto = new LotListDto();
@@ -97,28 +143,39 @@ public class LotService {
 
         dto.setQuantitat(l.getQuantitat());
         dto.setDataConsumPreferent(l.getDataConsumPreferent());
-        
+
         dto.setDataEntradaAlbara(l.getAlbara().getDataEntrada());
 
         return dto;
     }
 
+    /**
+     * Obtiene todos los lotes del sistema en formato DTO.
+     *
+     * @return lista de {@link LotListDto}
+     */
     public List<LotListDto> findAll() {
         return lotRepository.findAll()
                 .stream()
                 .map(this::toListDto)
                 .collect(Collectors.toList());
     }
-    
+
+    /**
+     * Obtiene todos los lotes asociados a una línea de producción.
+     *
+     * @param liniaId identificador de la línea de producción
+     * @return lista de DTOs de lotes asociados
+     */
     public List<LotListDto> findByLinia(Long liniaId) {
 
-    return lotRepository.findAll()
-            .stream()
-            .filter(l -> l.getLinies() != null
-                    && l.getLinies().stream()
-                            .anyMatch(lp -> lp.getId().equals(liniaId)))
-            .map(this::toListDto)
-            .collect(Collectors.toList());
-}
-    
+        return lotRepository.findAll()
+                .stream()
+                .filter(l -> l.getLinies() != null
+                && l.getLinies().stream()
+                        .anyMatch(lp -> lp.getId().equals(liniaId)))
+                .map(this::toListDto)
+                .collect(Collectors.toList());
+    }
+
 }

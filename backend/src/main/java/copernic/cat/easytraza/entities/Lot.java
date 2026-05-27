@@ -21,8 +21,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Entidad que representa un lote de materia prima.
  *
- * @author angel
+ * <p>
+ * Un lote es una unidad de stock asociada a una materia prima, proveniente de
+ * un albarán de proveedor y utilizada en procesos de producción.</p>
+ *
+ * <p>
+ * Incluye información de trazabilidad, estado, cantidad y relaciones con
+ * albaranes y líneas de producción.</p>
  */
 @Entity
 public class Lot {
@@ -129,5 +136,5 @@ public class Lot {
     public void setLinies(List<LiniaProduccio> linies) {
         this.linies = linies;
     }
-    
+
 }

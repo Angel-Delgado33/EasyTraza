@@ -22,6 +22,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Controlador REST encargado de la gestión de lotes.
+ *
+ * <p>Permite consultar listados de lotes, filtrar por línea de producción
+ * y cambiar el estado de los lotes.</p>
+ *
+ * <p>Expone endpoints bajo la ruta base: <code>/api/lots</code></p>
  *
  * @author angel
  */
@@ -34,13 +40,24 @@ public class LotController {
 
     @Autowired
     private LiniaProduccioService liniaService;
-
+    /**
+     * Obtiene el listado de todos los lotes.
+     *
+     * @return lista de lotes en formato DTO
+     */
     @GetMapping
     public List<LotListDto> listarLots() {
         return lotService.findAll();
     }
 
-    // 🔄 CAMBIAR ESTADO
+      /**
+     * Cambia el estado de un lote.
+     *
+     * @param id identificador del lote
+     * @param estat nuevo estado del lote
+     * @param forzar indica si se fuerza el cambio de estado
+     * @return lote actualizado o resultado de la operación
+     */
     @PatchMapping("/{id}/estat")
     public ResponseEntity<?> canviarEstat(
             @PathVariable Long id,
@@ -51,7 +68,12 @@ public class LotController {
                 lotService.cambiarEstado(id, estat, forzar)
         );
     }
-
+    /**
+     * Obtiene los lotes asociados a una línea de producción.
+     *
+     * @param liniaId identificador de la línea de producción
+     * @return lista de lotes asociados
+     */
     @GetMapping("/linia/{liniaId}")
     public ResponseEntity<List<LotListDto>> getByLinia(
             @PathVariable Long liniaId

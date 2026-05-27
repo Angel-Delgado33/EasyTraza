@@ -14,6 +14,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Controlador REST encargado de la obtención de estadísticas del sistema.
+ *
+ * <p>
+ * Proporciona endpoints para consultar datos analíticos y métricas, como la
+ * producción mensual de productos.</p>
+ *
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/stats</code></p>
  *
  * @author angel
  */
@@ -27,6 +35,13 @@ public class StatsController {
         this.statsService = statsService;
     }
 
+    /**
+     * Obtiene el número de productos generados en un mes concreto.
+     *
+     * @param year año de la consulta
+     * @param month mes de la consulta
+     * @return lista de estadísticas de productos mensuales
+     */
     @GetMapping("/productes-mensuals")
     public List<ProductesMensualsDto> getProductesMensuals(
             @RequestParam int year,

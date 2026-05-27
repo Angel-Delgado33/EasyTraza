@@ -10,6 +10,14 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio encargado de la obtención de estadísticas del sistema.
+ *
+ * <p>
+ * Proporciona acceso a consultas analíticas relacionadas con la producción,
+ * delegando la obtención de datos al {@link StatsRepository}.</p>
+ *
+ * <p>
+ * Actualmente incluye estadísticas de productos mensuales.</p>
  *
  * @author angel
  */
@@ -18,12 +26,27 @@ public class StatsService {
 
     private final StatsRepository statsRepository;
 
+    /**
+     * Constructor del servicio.
+     *
+     * @param statsRepository repositorio encargado de consultas estadísticas
+     */
     public StatsService(StatsRepository statsRepository) {
         this.statsRepository = statsRepository;
     }
 
+    /**
+     * Obtiene el número de productos producidos en un mes y año concretos.
+     *
+     * <p>
+     * Este método delega la consulta al repositorio de estadísticas.</p>
+     *
+     * @param year año de consulta
+     * @param month mes de consulta (1-12)
+     * @return lista de {@link ProductesMensualsDto} con los resultados
+     * agrupados
+     */
     public List<ProductesMensualsDto> getProductesMensuals(int year, int month) {
         return statsRepository.getProductesMensuals(year, month);
     }
 }
-   

@@ -14,20 +14,55 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio encargado de parsear texto de albaranes de proveedores y
+ * transformarlo en un DTO estructurado ({@link AlbaraProveidorDto}).
+ *
+ * <p>
+ * Este servicio extrae información como:
+ * <ul>
+ * <li>Número de albarán</li>
+ * <li>Fecha de entrada</li>
+ * <li>Proveedor</li>
+ * <li>Lotes con producto, cantidad y fecha de consumo preferente</li>
+ * </ul>
  *
  * @author angel
  */
 @Service
 public class AlbaranParserService {
-    
-    private String normalizar(String s) {
-    return s == null ? null :
-            s.toLowerCase()
-            .replaceAll("[^a-z0-9 ]", "")
-            .replaceAll("\\s+", " ")
-            .trim();
-}
 
+    /**
+     * Normaliza un texto eliminando caracteres especiales, convirtiéndolo a
+     * minúsculas y reduciendo espacios múltiples.
+     *
+     * @param s texto de entrada a normalizar
+     * @return texto normalizado o null si la entrada es null
+     */
+    private String normalizar(String s) {
+        return s == null ? null
+                : s.toLowerCase()
+                        .replaceAll("[^a-z0-9 ]", "")
+                        .replaceAll("\\s+", " ")
+                        .trim();
+    }
+
+    /**
+     * Parsea el texto completo de un albarán de proveedor y lo convierte en un
+     * objeto estructurado {@link AlbaraProveidorDto}.
+     *
+     * <p>
+     * El método intenta extraer de forma flexible:
+     * <ul>
+     * <li>Número de albarán (ALBARÁN / ALB)</li>
+     * <li>Fecha de entrada (FECHA dd/MM/yyyy)</li>
+     * <li>Nombre del proveedor (PROVEEDOR / PROV)</li>
+     * <li>Líneas de lotes con código, cantidad, fecha y producto</li>
+     * </ul>
+     *
+     * @param text texto bruto del albarán (OCR o entrada manual)
+     * @return objeto {@link AlbaraProveidorDto} con los datos parseados. Nunca
+     * devuelve null (puede devolver DTO vacío si no hay datos válidos)
+     */
     public AlbaraProveidorDto parse(String text) {
 
         AlbaraProveidorDto dto = new AlbaraProveidorDto();

@@ -14,8 +14,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.web.bind.annotation.*;
 
 /**
+ * Controlador de autenticación del sistema.
  *
- * @author angel
+ * <p>
+ * Gestiona el inicio de sesión de usuarios y la generación de tokens JWT para
+ * acceso a la API protegida.</p>
  */
 @RestController
 @RequestMapping("/auth")
@@ -34,6 +37,15 @@ public class AuthController {
         this.authManager = authManager;
     }
 
+    /**
+     * Realiza el login de un usuario mediante email y contraseña.
+     *
+     * <p>
+     * Autentica las credenciales y genera un token JWT si son válidas.</p>
+     *
+     * @param body mapa con "email" y "password"
+     * @return token JWT y datos básicos del usuario
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
 
@@ -71,7 +83,11 @@ public class AuthController {
         ));
     }
 
-    //vista tipo netflix en el login
+    /**
+     * Devuelve una lista simplificada de usuarios para pantalla de login.
+     *
+     * @return lista de usuarios con datos básicos
+     */
     @GetMapping("/users")
     public List getLoginUsers() {
         return repo.findAll().stream().map(u -> Map.of(
@@ -81,6 +97,12 @@ public class AuthController {
         )).toList();
     }
 
+    /**
+     * Login simplificado para dispositivos móviles sin contraseña.
+     *
+     * @param body mapa con el email del usuario
+     * @return token JWT y datos básicos del usuario
+     */
     @PostMapping("/mobile-login")
     public ResponseEntity<?> mobileLogin(@RequestBody Map<String, String> body) {
 

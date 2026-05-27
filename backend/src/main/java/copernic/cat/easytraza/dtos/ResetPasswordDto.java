@@ -7,11 +7,12 @@ package copernic.cat.easytraza.dtos;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * DTO utilizado para restablecer la contraseña de un usuario.
  *
- * @author angel
+ * <p>
+ * Se emplea en el proceso de recuperación de contraseña mediante token,
+ * permitiendo establecer una nueva contraseña válida.</p>
  */
-
-
 public class ResetPasswordDto {
 
     @NotBlank

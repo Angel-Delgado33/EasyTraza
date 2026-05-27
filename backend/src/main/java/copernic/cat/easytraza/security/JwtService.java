@@ -14,6 +14,25 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 
 /**
+ * Servicio encargado de la creación, firma y validación de tokens JWT.
+ *
+ * <p>
+ * Utiliza la librería {@code io.jsonwebtoken (JJWT)} para generar tokens
+ * firmados con clave secreta y para extraer información (claims) desde los
+ * mismos.</p>
+ *
+ * <p>
+ * Este servicio se usa principalmente para:
+ * <ul>
+ * <li>Generar tokens tras el login</li>
+ * <li>Extraer información del usuario (email, rol)</li>
+ * <li>Validar la autenticidad y expiración del token</li>
+ * </ul>
+ * </p>
+ *
+ * <p>
+ * El secreto JWT se obtiene desde la propiedad {@code jwt.secret} del archivo
+ * de configuración.</p>
  *
  * @author angel
  */
@@ -23,11 +42,22 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secret;
 
+    /**
+     * Obtiene la clave de firma HMAC a partir del secreto configurado.
+     *
+     * @return clave utilizada para firmar y verificar tokens JWT
+     */
     private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    // 🔐 GENERAR TOKEN
+    /**
+     * Genera un token JWT para un usuario autenticado.
+     *
+     * @param email correo electrónico del usuario (subject del token)
+     * @param rol rol del usuario (claim adicional)
+     * @return token JWT firmado con expiración de 1 hora
+     */
     public String generateToken(String email, String rol) {
         return Jwts.builder()
                 .setSubject(email)
@@ -38,17 +68,32 @@ public class JwtService {
                 .compact();
     }
 
-    // 📧 EXTRAER EMAIL
+    /**
+     * Extrae el email (subject) del token JWT.
+     *
+     * @param token token JWT
+     * @return email del usuario
+     */
     public String extractEmail(String token) {
         return extractAllClaims(token).getSubject();
     }
 
-    // 🎭 EXTRAER ROL
+    /**
+     * Extrae el rol del usuario desde el token JWT.
+     *
+     * @param token token JWT
+     * @return rol almacenado en los claims
+     */
     public String extractRol(String token) {
         return extractAllClaims(token).get("rol", String.class);
     }
 
-    // 📦 EXTRAER TODO
+    /**
+     * Parsea el token JWT y devuelve todos sus claims.
+     *
+     * @param token token JWT
+     * @return claims del token
+     */
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
@@ -57,14 +102,26 @@ public class JwtService {
                 .getBody();
     }
 
-    // ⏳ EXPIRADO?
+    /**
+     * Comprueba si un token JWT ha expirado.
+     *
+     * @param token token JWT
+     * @return true si el token está expirado, false en caso contrario
+     */
     public boolean isTokenExpired(String token) {
         return extractAllClaims(token)
                 .getExpiration()
                 .before(new Date());
     }
 
-    // ✅ VALIDACIÓN COMPLETA
+    /**
+     * Valida completamente un token JWT comparando su email y comprobando
+     * expiración.
+     *
+     * @param token token JWT
+     * @param email email esperado del usuario
+     * @return true si el token es válido, false si es inválido o está expirado
+     */
     public boolean isTokenValid(String token, String email) {
         try {
             return extractEmail(token).equals(email) && !isTokenExpired(token);

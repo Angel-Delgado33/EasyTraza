@@ -10,6 +10,19 @@ import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio de integración con Spring Security encargado de cargar los detalles
+ * del usuario desde la base de datos para el proceso de autenticación.
+ *
+ * <p>
+ * Implementa
+ * {@link org.springframework.security.core.userdetails.UserDetailsService} y es
+ * utilizado automáticamente por Spring Security durante el login para validar
+ * credenciales y construir el objeto de autenticación.</p>
+ *
+ * <p>
+ * Convierte la entidad {@link copernic.cat.easytraza.entities.Usuari} en un
+ * objeto {@link org.springframework.security.core.userdetails.UserDetails}
+ * compatible con Spring Security.</p>
  *
  * @author angel
  */
@@ -18,10 +31,25 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     private final UsuariRepository repo;
 
+    /**
+     * Constructor con inyección del repositorio de usuarios.
+     *
+     * @param repo repositorio de acceso a datos de
+     * {@link copernic.cat.easytraza.entities.Usuari}
+     */
     public CustomUserDetailsService(UsuariRepository repo) {
         this.repo = repo;
     }
 
+    /**
+     * Carga un usuario por su email (usado como username en el sistema).
+     *
+     * @param email correo electrónico del usuario
+     * @return detalles del usuario en formato Spring Security
+     * {@link UserDetails}
+     * @throws UsernameNotFoundException si el usuario no existe en la base de
+     * datos
+     */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
@@ -31,7 +59,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return User.builder()
                 .username(u.getEmail())
                 .password(u.getPassword())
-                .roles(u.getRol().name()) 
+                .roles(u.getRol().name())
                 .build();
     }
 }

@@ -8,11 +8,20 @@ import copernic.cat.easytraza.dtos.UsuariCardDto;
 import copernic.cat.easytraza.entities.Usuari;
 
 /**
+ * Mapper utilitario para la entidad {@link Usuari}.
  *
- * @author angel
+ * <p>
+ * Se encarga de convertir entidades {@link Usuari} en DTOs utilizados en la
+ * capa de presentación.</p>
  */
 public class UsuariMapper {
 
+    /**
+     * Convierte un usuario en su representación de tarjeta (card DTO).
+     *
+     * @param u entidad usuario
+     * @return DTO simplificado con datos básicos del usuario
+     */
     public static UsuariCardDto toCardDto(Usuari u) {
         return new UsuariCardDto(
                 u.getId(),

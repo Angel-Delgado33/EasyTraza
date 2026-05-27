@@ -6,15 +6,11 @@ package copernic.cat.easytraza.controller;
 
 import copernic.cat.easytraza.dtos.AlbaraProveidorDto;
 import copernic.cat.easytraza.dtos.LotDto;
-import copernic.cat.easytraza.entities.Proveidor;
 import copernic.cat.easytraza.service.AlbaranParserService;
 import copernic.cat.easytraza.service.MateriaPrimaService;
 import copernic.cat.easytraza.service.OcrService;
 import copernic.cat.easytraza.service.ProveidorService;
 import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +19,23 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
+ * Controlador REST encargado del procesamiento OCR de albaranes.
+ *
+ * <p>
+ * Permite subir imágenes de albaranes de proveedor, extraer el texto mediante
+ * OCR y transformarlo en estructuras de datos estructuradas
+ * ({@link AlbaraProveidorDto}).</p>
+ *
+ * <p>
+ * También realiza procesos de enriquecimiento de datos, como:
+ * <ul>
+ * <li>Identificación automática de proveedores existentes</li>
+ * <li>Reconocimiento de materias primas asociadas a los lotes</li>
+ * </ul>
+ * </p>
+ *
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/ocr</code></p>
  *
  * @author angel
  */
@@ -42,6 +55,25 @@ public class OcrController {
     @Autowired
     private ProveidorService proveidorService;
 
+    /**
+     * Procesa un albarán de proveedor mediante OCR.
+     *
+     * <p>
+     * Recibe un archivo de imagen, extrae el texto con OCR y lo convierte en un
+     * DTO estructurado de albarán de proveedor.</p>
+     *
+     * <p>
+     * Durante el proceso:
+     * <ul>
+     * <li>Se detecta automáticamente el proveedor</li>
+     * <li>Se relacionan materias primas con la base de datos</li>
+     * </ul>
+     * </p>
+     *
+     * @param file archivo de imagen del albarán
+     * @return DTO con la información del albarán procesado
+     * @throws Exception si ocurre un error durante el procesamiento OCR
+     */
     @PostMapping("/albaran/parse")
     public AlbaraProveidorDto parseAlbaran(@RequestParam("file") MultipartFile file) throws Exception {
 
@@ -80,6 +112,13 @@ public class OcrController {
     // =========================
     // 🧼 NORMALIZADOR CENTRAL
     // =========================
+    /**
+     * Normaliza un texto eliminando caracteres especiales y espacios
+     * redundantes.
+     *
+     * @param s texto a normalizar
+     * @return texto normalizado en minúsculas
+     */
     private String normalizar(String s) {
         return s == null ? null
                 : s.toLowerCase()

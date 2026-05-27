@@ -23,6 +23,27 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio encargado de la gestión de albaranes de cliente.
+ *
+ * <p>
+ * Contiene la lógica de negocio para crear, actualizar, eliminar y modificar el
+ * estado de los albaranes, así como la asignación automática de líneas de
+ * producción y lotes.</p>
+ *
+ * <p>
+ * Este servicio actúa como capa intermedia entre los controladores REST y los
+ * repositorios, garantizando consistencia de datos y reglas de negocio.</p>
+ *
+ * <p>
+ * Responsabilidades principales:
+ * <ul>
+ * <li>Crear y actualizar albaranes de cliente a partir de DTOs</li>
+ * <li>Asignar automáticamente lotes disponibles a las líneas de producción</li>
+ * <li>Controlar estados del albarán (PENDENT, LLIURAT)</li>
+ * <li>Gestionar fecha de entrega</li>
+ * <li>Validar restricciones de edición y eliminación</li>
+ * </ul>
+ * </p>
  *
  * @author angel
  */
@@ -36,6 +57,15 @@ public class AlbaraClientService {
     private final UsuariRepository usuariRepo;
     private final LiniaProduccioService liniaService;
 
+    /**
+     * Constructor con inyección de dependencias.
+     *
+     * @param repo repositorio de albaranes de cliente
+     * @param clientRepo repositorio de clientes
+     * @param productoRepo repositorio de productos finales
+     * @param usuariRepo repositorio de usuarios
+     * @param liniaService servicio de líneas de producción
+     */
     public AlbaraClientService(
             AlbaraClientRepository repo,
             ClientRepository clientRepo,
@@ -50,7 +80,18 @@ public class AlbaraClientService {
         this.liniaService = liniaService;
     }
 
-    // ========================= CREATE =========================
+    /**
+     * Crea un nuevo albarán de cliente a partir de un DTO.
+     *
+     * <p>
+     * Asigna cliente, usuario creador, líneas de producción y lotes
+     * disponibles.</p>
+     *
+     * @param dto datos del albarán a crear
+     * @return albarán creado y persistido
+     * @throws RuntimeException si faltan datos obligatorios o entidades
+     * relacionadas
+     */
     public AlbaraClient create(AlbaraClientDTO dto) {
 
         AlbaraClient albara = new AlbaraClient();
@@ -111,7 +152,17 @@ public class AlbaraClientService {
         return repo.save(albara);
     }
 
-    // ========================= UPDATE =========================
+    /**
+     * Actualiza un albarán existente.
+     *
+     * <p>
+     * No permite modificar albaranes ya entregados.</p>
+     *
+     * @param id identificador del albarán
+     * @param dto datos actualizados
+     * @return albarán actualizado
+     * @throws RuntimeException si el albarán no existe o ya está entregado
+     */
     public AlbaraClient update(Long id, AlbaraClientDTO dto) {
 
         AlbaraClient albara = repo.findById(id)
@@ -181,16 +232,33 @@ public class AlbaraClientService {
         return repo.save(albara);
     }
 
-    // =========================
+    /**
+     * Obtiene todos los albaranes de cliente.
+     *
+     * @return lista de albaranes
+     */
     public List<AlbaraClient> findAll() {
         return repo.findAll();
     }
 
+    /**
+     * Busca un albarán por su ID.
+     *
+     * @param id identificador del albarán
+     * @return albarán encontrado
+     * @throws RuntimeException si no existe
+     */
     public AlbaraClient findById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
     }
 
+    /**
+     * Elimina un albarán si no está entregado.
+     *
+     * @param id identificador del albarán
+     * @throws RuntimeException si el albarán está entregado
+     */
     public void delete(Long id) {
 
         AlbaraClient a = findById(id);
@@ -202,6 +270,12 @@ public class AlbaraClientService {
         repo.deleteById(id);
     }
 
+    /**
+     * Marca un albarán como entregado y registra la fecha de entrega.
+     *
+     * @param id identificador del albarán
+     * @return albarán actualizado
+     */
     public AlbaraClient entregar(Long id) {
         AlbaraClient a = findById(id);
         a.setEstat(EstatAlbaraClient.LLIURAT);
@@ -209,6 +283,13 @@ public class AlbaraClientService {
         return repo.save(a);
     }
 
+    /**
+     * Cambia el estado de un albarán respetando las reglas de negocio.
+     *
+     * @param id identificador del albarán
+     * @param estat nuevo estado
+     * @return albarán actualizado
+     */
     public AlbaraClient cambiarEstat(Long id, EstatAlbaraClient estat) {
 
         AlbaraClient albara = repo.findById(id)

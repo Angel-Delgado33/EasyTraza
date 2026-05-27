@@ -20,6 +20,24 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
+ * Configuración principal de seguridad de Spring Security.
+ *
+ * <p>
+ * Esta clase define la configuración completa del sistema de autenticación y
+ * autorización, incluyendo JWT, CORS, filtros de seguridad y políticas de
+ * sesión.</p>
+ *
+ * <p>
+ * Características principales:
+ * <ul>
+ * <li>Autenticación basada en JWT (stateless)</li>
+ * <li>Protección de endpoints REST bajo /api/**</li>
+ * <li>Excepción de endpoints públicos como /auth/** y recuperación de
+ * contraseña</li>
+ * <li>Configuración de CORS global</li>
+ * <li>Uso de BCrypt para encriptación de contraseñas</li>
+ * </ul>
+ * </p>
  *
  * @author angel
  */
@@ -29,17 +47,35 @@ public class SecurityConfig {
     private final CustomUserDetailsService userDetailsService;
     private final JwtFilter jwtFilter;
 
+    /**
+     * Constructor con inyección de dependencias.
+     *
+     * @param userDetailsService servicio que carga usuarios desde la base de
+     * datos
+     * @param jwtFilter filtro encargado de validar JWT en cada petición
+     */
     public SecurityConfig(CustomUserDetailsService userDetailsService,
             JwtFilter jwtFilter) {
         this.userDetailsService = userDetailsService;
         this.jwtFilter = jwtFilter;
     }
 
+    /**
+     * Bean que define el codificador de contraseñas.
+     *
+     * @return instancia de BCryptPasswordEncoder
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Proveedor de autenticación basado en base de datos.
+     *
+     * @return DaoAuthenticationProvider configurado con UserDetailsService y
+     * PasswordEncoder
+     */
     @Bean
     public DaoAuthenticationProvider authProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -48,11 +84,29 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    /**
+     * Manager de autenticación principal de Spring Security.
+     *
+     * @param config configuración de autenticación de Spring
+     * @return AuthenticationManager
+     * @throws Exception si falla la creación del manager
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
+    /**
+     * Configura la cadena de filtros de seguridad HTTP.
+     *
+     * <p>
+     * Define políticas de acceso, desactiva CSRF, habilita JWT y configura
+     * rutas públicas/protegidas.</p>
+     *
+     * @param http configuración HTTP de seguridad
+     * @return SecurityFilterChain configurado
+     * @throws Exception si ocurre un error en la configuración
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
@@ -89,9 +143,24 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Configuración global de CORS.
+     *
+     * <p>
+     * Permite solicitudes desde cualquier origen, método y cabecera.
+     * (Configuración abierta típica en entornos de desarrollo o APIs
+     * públicas)</p>
+     *
+     * @return configuración CORS de Spring MVC
+     */
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
+            /**
+             * Configura los permisos CORS globales.
+             *
+             * @param registry registro de CORS
+             */
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")

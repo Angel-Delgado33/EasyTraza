@@ -13,6 +13,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
+ * Servicio encargado de la gestión de productos finales.
+ *
+ * <p>
+ * Proporciona operaciones CRUD básicas sobre la entidad {@link ProductoFinal},
+ * incluyendo validaciones de negocio para evitar datos inconsistentes.</p>
+ *
+ * <p>
+ * Reglas implementadas:
+ * <ul>
+ * <li>El nombre del producto es obligatorio</li>
+ * <li>No se permiten duplicados por nombre</li>
+ * </ul>
  *
  * @author angel
  */
@@ -21,14 +33,38 @@ public class ProductoFinalService {
 
     private final ProductoFinalRepository repo;
 
+    /**
+     * Constructor del servicio.
+     *
+     * @param repo repositorio de productos finales
+     */
     public ProductoFinalService(ProductoFinalRepository repo) {
         this.repo = repo;
     }
 
+    /**
+     * Obtiene todos los productos finales registrados.
+     *
+     * @return lista de {@link ProductoFinal}
+     */
     public List<ProductoFinal> getAll() {
         return repo.findAll();
     }
 
+    /**
+     * Crea o actualiza un producto final con validaciones de negocio.
+     *
+     * <p>
+     * Validaciones:
+     * <ul>
+     * <li>El nombre no puede ser nulo ni vacío</li>
+     * <li>No puede existir otro producto final con el mismo nombre</li>
+     * </ul>
+     *
+     * @param p entidad producto final a guardar
+     * @return producto final guardado
+     * @throws ResponseStatusException si el nombre es inválido o duplicado
+     */
     public ProductoFinal save(ProductoFinal p) {
 
         if (p.getNombre() == null || p.getNombre().isBlank()) {
@@ -46,7 +82,13 @@ public class ProductoFinalService {
         return repo.save(p);
     }
 
+    /**
+     * Elimina un producto final por su identificador.
+     *
+     * @param id identificador del producto final
+     */
+
     public void delete(Long id) {
         repo.deleteById(id);
-    }  
+    }
 }

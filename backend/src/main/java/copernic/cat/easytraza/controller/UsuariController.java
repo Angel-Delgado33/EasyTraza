@@ -25,6 +25,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import copernic.cat.easytraza.dtos.ResetPasswordDto;
 
 /**
+ * Controlador REST encargado de la gestión de usuarios del sistema.
+ *
+ * <p>Permite realizar operaciones de administración y perfil de usuario,
+ * incluyendo creación, consulta, actualización, eliminación y gestión
+ * de credenciales.</p>
+ *
+ * <p>También incluye endpoints de autenticación y recuperación de contraseña.</p>
+ *
+ * <p>Expone endpoints bajo la ruta base: <code>/api/usuaris</code></p>
  *
  * @author angel
  */
@@ -35,17 +44,32 @@ public class UsuariController {
 
     @Autowired
     private UsuariService service;
-
+    /**
+     * Obtiene todos los usuarios con vista administrativa.
+     *
+     * @return lista de usuarios en formato administrativo
+     */
     @GetMapping
     public List<UsuariAdminDto> getAll() {
         return service.getAll();
     }
-
+    /**
+     * Obtiene un usuario por su identificador.
+     *
+     * @param id identificador del usuario
+     * @return usuario encontrado
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Usuari> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
+    /**
+     * Crea un nuevo usuario.
+     *
+     * @param dto datos del usuario a crear
+     * @return usuario creado
+     */
     @PostMapping
     public ResponseEntity<Usuari> create(@Valid @RequestBody UsuariCreateDto dto) {
 
@@ -57,7 +81,13 @@ public class UsuariController {
 
         return ResponseEntity.status(201).body(service.create(u));
     }
-
+    /**
+     * Actualiza un usuario existente.
+     *
+     * @param id identificador del usuario
+     * @param dto datos a actualizar
+     * @return usuario actualizado
+     */
     @PutMapping("/{id}")
     public ResponseEntity<Usuari> update(
             @PathVariable Long id,
@@ -65,7 +95,11 @@ public class UsuariController {
 
         return ResponseEntity.ok(service.update(id, dto));
     }
-
+    /**
+     * Elimina un usuario del sistema.
+     *
+     * @param id identificador del usuario a eliminar
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
 
@@ -76,7 +110,12 @@ public class UsuariController {
 
         return ResponseEntity.ok().build();
     }
-
+    /**
+     * Obtiene el perfil del usuario autenticado.
+     *
+     * @param auth información de autenticación
+     * @return usuario autenticado
+     */
     @GetMapping("/me")
     public ResponseEntity<Usuari> getMyProfile(Authentication auth) {
 
@@ -84,7 +123,13 @@ public class UsuariController {
                 service.getMyProfile(auth.getName())
         );
     }
-
+    /**
+     * Actualiza el perfil del usuario autenticado.
+     *
+     * @param auth información de autenticación
+     * @param dto datos del perfil a actualizar
+     * @return usuario actualizado
+     */
     @PutMapping("/me")
     public ResponseEntity<Usuari> updateMyProfile(
             Authentication auth,
@@ -94,7 +139,13 @@ public class UsuariController {
                 service.updateMyProfile(auth.getName(), dto)
         );
     }
-
+    /**
+     * Cambia la contraseña del usuario autenticado.
+     *
+     * @param auth información de autenticación
+     * @param dto datos para cambio de contraseña
+     * @return mensaje de confirmación
+     */
     @PostMapping("/me/change-password")
     public ResponseEntity<?> changePassword(
             Authentication auth,
@@ -106,13 +157,23 @@ public class UsuariController {
                 Map.of("message", "Contraseña cambiada correctamente")
         );
     }
-
+    /**
+     * Inicia el proceso de recuperación de contraseña.
+     *
+     * @param dto email del usuario
+     * @return respuesta vacía si el proceso se inicia correctamente
+     */
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordDto dto) {
         service.generateResetToken(dto.getEmail());
         return ResponseEntity.ok().build();
     }
-
+    /**
+     * Restablece la contraseña de un usuario.
+     *
+     * @param dto token y nueva contraseña
+     * @return mensaje de confirmación
+     */
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordDto dto) {
 

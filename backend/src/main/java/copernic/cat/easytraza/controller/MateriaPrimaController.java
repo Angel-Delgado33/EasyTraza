@@ -18,6 +18,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Controlador REST encargado de la gestión de materias primas.
+ *
+ * <p>
+ * Permite realizar operaciones CRUD sobre la entidad {@link MateriaPrima},
+ * incluyendo creación, consulta, actualización y eliminación.</p>
+ *
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/materias-primas</code></p>
  *
  * @author angel
  */
@@ -32,20 +40,44 @@ public class MateriaPrimaController {
         this.service = service;
     }
 
+    /**
+     * Obtiene todas las materias primas.
+     *
+     * @return lista de materias primas existentes
+     */
     @GetMapping
     public List<MateriaPrima> getAll() {
         return service.getAll();
     }
 
+    /**
+     * Crea una nueva materia prima.
+     *
+     * @param m datos de la materia prima a crear
+     * @return materia prima creada
+     */
     @PostMapping
     public MateriaPrima create(@RequestBody MateriaPrima m) {
         return service.save(m);
     }
 
+    /**
+     * Elimina una materia prima por su id.
+     *
+     * @param id identificador de la materia prima
+     */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
+
+    /**
+     * Actualiza una materia prima existente.
+     *
+     * @param id identificador de la materia prima
+     * @param mp datos actualizados de la materia prima
+     * @return materia prima actualizada
+     */
 
     @PutMapping("/{id}")
     public MateriaPrima update(@PathVariable Long id, @RequestBody MateriaPrima mp) {

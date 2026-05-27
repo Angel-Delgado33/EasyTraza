@@ -12,11 +12,25 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
+ * Repositorio especializado en estadísticas del sistema.
  *
- * @author angel
+ * <p>
+ * Extiende {@link JpaRepository} sobre {@link AlbaraClient} para obtener
+ * consultas analíticas relacionadas con producción y entregas.</p>
  */
 public interface StatsRepository extends JpaRepository<AlbaraClient, Long> {
 
+    /**
+     * Obtiene la cantidad total de productos entregados por día en un mes y año
+     * concretos.
+     *
+     * <p>
+     * Solo se tienen en cuenta los albaranes con estado {@code LLIURAT}.</p>
+     *
+     * @param year año de consulta
+     * @param month mes de consulta
+     * @return lista de resultados diarios agregados
+     */
     @Query("""
     SELECT new copernic.cat.easytraza.dtos.ProductesMensualsDto(
         DAY(a.dataEntrega),

@@ -11,18 +11,38 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
 
 /**
+ * Repositorio JPA para la entidad {@link PasswordResetToken}.
  *
- * @author angel
+ * <p>
+ * Gestiona los tokens de recuperación de contraseña asociados a usuarios,
+ * incluyendo búsqueda y eliminación de tokens.</p>
  */
 public interface PasswordResetTokenRepository
         extends JpaRepository<PasswordResetToken, Long> {
 
+    /**
+     * Busca un token de recuperación por su valor.
+     *
+     * @param token valor único del token
+     * @return token encontrado si existe
+     */
     Optional<PasswordResetToken> findByToken(String token);
 
+    /**
+     * Elimina el token de recuperación asociado a un usuario.
+     *
+     * @param userId identificador del usuario
+     */
     @Modifying
     @Transactional
     void deleteByUserId(Long userId);
 
+    /**
+     * Busca el token de recuperación asociado a un usuario.
+     *
+     * @param userId identificador del usuario
+     * @return token encontrado si existe
+     */
     Optional<PasswordResetToken> findByUserId(Long userId);
 
 }

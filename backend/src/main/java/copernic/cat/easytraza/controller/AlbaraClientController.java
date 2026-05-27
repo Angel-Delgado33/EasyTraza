@@ -1,31 +1,27 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package copernic.cat.easytraza.controller;
 
 import copernic.cat.easytraza.dtos.AlbaraClientDTO;
 import copernic.cat.easytraza.dtos.LiniaProduccioDTO;
 import copernic.cat.easytraza.entities.AlbaraClient;
 import copernic.cat.easytraza.entities.LiniaProduccio;
-import copernic.cat.easytraza.entities.Lot;
 import copernic.cat.easytraza.enums.EstatAlbaraClient;
 import copernic.cat.easytraza.service.AlbaraClientService;
 import copernic.cat.easytraza.service.LiniaProduccioService;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
+ * Controlador REST encargado de la gestión de albaranes de cliente y sus líneas
+ * de producción.
+ *
+ * <p>
+ * Permite realizar operaciones CRUD sobre {@link AlbaraClient} y
+ * {@link LiniaProduccio}, así como cambiar el estado de los albaranes y
+ * gestionar su entrega.</p>
+ *
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/albara-client</code></p>
  *
  * @author angel
  */
@@ -48,21 +44,45 @@ public class AlbaraClientController {
     // =========================
     // ALBARANES
     // =========================
+    /**
+     * Obtiene todos los albaranes de cliente.
+     *
+     * @return lista de albaranes existentes
+     */
     @GetMapping
     public ResponseEntity<List<AlbaraClient>> findAll() {
         return ResponseEntity.ok(albaraService.findAll());
     }
 
+    /**
+     * Obtiene un albarán de cliente por su identificador.
+     *
+     * @param id identificador del albarán
+     * @return albarán encontrado
+     */
     @GetMapping("/{id}")
     public ResponseEntity<AlbaraClient> findById(@PathVariable Long id) {
         return ResponseEntity.ok(albaraService.findById(id));
     }
 
+    /**
+     * Crea un nuevo albarán de cliente.
+     *
+     * @param dto datos del albarán a crear
+     * @return albarán creado
+     */
     @PostMapping
     public ResponseEntity<AlbaraClient> create(@RequestBody AlbaraClientDTO dto) {
         return ResponseEntity.ok(albaraService.create(dto));
     }
 
+    /**
+     * Actualiza un albarán de cliente existente.
+     *
+     * @param id identificador del albarán
+     * @param dto nuevos datos del albarán
+     * @return albarán actualizado
+     */
     @PutMapping("/{id}")
     public ResponseEntity<AlbaraClient> update(
             @PathVariable Long id,
@@ -71,46 +91,35 @@ public class AlbaraClientController {
         return ResponseEntity.ok(albaraService.update(id, dto));
     }
 
+    /**
+     * Elimina un albarán de cliente por su id.
+     *
+     * @param id identificador del albarán a eliminar
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         albaraService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Marca un albarán como entregado.
+     *
+     * @param id identificador del albarán
+     * @return albarán actualizado con estado entregado
+     */
     @PutMapping("/{id}/entregar")
     public ResponseEntity<AlbaraClient> entregar(@PathVariable Long id) {
         return ResponseEntity.ok(albaraService.entregar(id));
     }
 
-    // =========================
-    // LINEAS PRODUCCION
-    // =========================
-    @GetMapping("/linies")
-    public ResponseEntity<List<LiniaProduccio>> getAllLinies() {
-        return ResponseEntity.ok(liniaService.findAll());
-    }
-
-    @GetMapping("/linies/{id}")
-    public ResponseEntity<LiniaProduccio> getLiniaById(@PathVariable Long id) {
-        return ResponseEntity.ok(liniaService.findById(id));
-    }
-
-    @PostMapping("/{albaraId}/linies")
-    public ResponseEntity<LiniaProduccio> createLinia(
-            @PathVariable Long albaraId,
-            @RequestBody LiniaProduccioDTO dto
-    ) {
-        return ResponseEntity.ok(liniaService.create(albaraId, dto));
-    }
-
-    @DeleteMapping("/linies/{id}")
-    public ResponseEntity<Void> deleteLinia(@PathVariable Long id) {
-
-        liniaService.delete(id);
-
-        return ResponseEntity.noContent().build();
-    }
-
+    /**
+     * Cambia el estado de un albarán de cliente.
+     *
+     * @param id identificador del albarán
+     * @param estat nuevo estado del albarán
+     * @return albarán actualizado o mensaje de error si falla
+     */
     @PutMapping("/{id}/estat")
     public ResponseEntity<?> cambiarEstat(
             @PathVariable Long id,
@@ -122,12 +131,69 @@ public class AlbaraClientController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    // =========================
+    // LINEAS PRODUCCIÓN
+    // =========================
+    /**
+     * Obtiene todas las líneas de producción.
+     *
+     * @return lista de líneas de producción
+     */
+    @GetMapping("/linies")
+    public ResponseEntity<List<LiniaProduccio>> getAllLinies() {
+        return ResponseEntity.ok(liniaService.findAll());
+    }
+
+    /**
+     * Obtiene una línea de producción por su identificador.
+     *
+     * @param id identificador de la línea de producción
+     * @return línea de producción encontrada
+     */
+    @GetMapping("/linies/{id}")
+    public ResponseEntity<LiniaProduccio> getLiniaById(@PathVariable Long id) {
+        return ResponseEntity.ok(liniaService.findById(id));
+    }
+
+    /**
+     * Crea una nueva línea de producción asociada a un albarán.
+     *
+     * @param albaraId identificador del albarán
+     * @param dto datos de la línea de producción
+     * @return línea creada
+     */
+    @PostMapping("/{albaraId}/linies")
+    public ResponseEntity<LiniaProduccio> createLinia(
+            @PathVariable Long albaraId,
+            @RequestBody LiniaProduccioDTO dto
+    ) {
+        return ResponseEntity.ok(liniaService.create(albaraId, dto));
+    }
+
+    /**
+     * Elimina una línea de producción por su id.
+     *
+     * @param id identificador de la línea de producción
+     */
+    @DeleteMapping("/linies/{id}")
+    public ResponseEntity<Void> deleteLinia(@PathVariable Long id) {
+        liniaService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Obtiene las líneas de producción asociadas a un lote.
+     *
+     * @param lotId identificador del lote
+     * @return lista de líneas de producción del lote
+     */
     @GetMapping("/linies/lot/{lotId}")
-public ResponseEntity<List<LiniaProduccio>> getLiniesByLot(
-        @PathVariable Long lotId
-) {
-    return ResponseEntity.ok(
-            liniaService.findByLot(lotId)
-    );
-}
+    public ResponseEntity<List<LiniaProduccio>> getLiniesByLot(
+            @PathVariable Long lotId
+    ) {
+        return ResponseEntity.ok(
+                liniaService.findByLot(lotId)
+        );
+    }
 }

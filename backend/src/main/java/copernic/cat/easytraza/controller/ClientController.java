@@ -21,6 +21,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Controlador REST encargado de la gestión de clientes.
+ *
+ * <p>
+ * Permite realizar operaciones CRUD sobre la entidad {@link Client}: creación,
+ * consulta, actualización y eliminación de clientes.</p>
+ *
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/clientes</code></p>
  *
  * @author angel
  */
@@ -35,32 +43,56 @@ public class ClientController {
         this.service = service;
     }
 
-    // GET ALL
+    /**
+     * Obtiene todos los clientes.
+     *
+     * @return lista de clientes existentes
+     */
     @GetMapping
     public List<Client> getAll() {
         return service.getAll();
     }
 
-    // GET BY ID (muy recomendable añadirlo)
+    /**
+     * Obtiene un cliente por su identificador.
+     *
+     * @param id identificador del cliente
+     * @return cliente encontrado
+     */
     @GetMapping("/{id}")
     public Client getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
-    // CREATE
+    /**
+     * Crea un nuevo cliente.
+     *
+     * @param c datos del cliente a crear
+     * @return cliente creado
+     */
     @PostMapping
     public Client create(@Valid @RequestBody Client c) {
         return service.save(c);
     }
 
-    // UPDATE
+    /**
+     * Actualiza un cliente existente.
+     *
+     * @param id identificador del cliente
+     * @param c datos actualizados del cliente
+     * @return cliente actualizado
+     */
     @PutMapping("/{id}")
     public Client update(@PathVariable Long id, @Valid @RequestBody Client c) {
         c.setId(id);
         return service.save(c);
     }
 
-    // DELETE
+    /**
+     * Elimina un cliente por su id.
+     *
+     * @param id identificador del cliente
+     */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
