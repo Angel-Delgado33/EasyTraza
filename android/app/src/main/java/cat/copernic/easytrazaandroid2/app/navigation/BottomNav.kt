@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import cat.copernic.easytrazaandroid2.R
 
 private val Bg = Color(0xFF1A0F0A)
 private val Gold = Color(0xFFFFD000)
@@ -35,11 +37,11 @@ fun BottomNavBar(
             icon = {
                 Icon(
                     Icons.Default.List,
-                    contentDescription = "Lots"
+                    contentDescription = stringResource(R.string.lots)
                 )
             },
             label = {
-                Text("Lots")
+                Text(stringResource(R.string.lots2))
             },
             colors = NavigationBarItemDefaults.colors(
                 selectedIconColor = Gold,
@@ -56,11 +58,11 @@ fun BottomNavBar(
             icon = {
                 Icon(
                     Icons.Default.Add,
-                    contentDescription = "Crear albarán"
+                    contentDescription = stringResource(R.string.crear_albar_n)
                 )
             },
             label = {
-                Text("Albarán")
+                Text(stringResource(R.string.albar_n))
             },
             colors = NavigationBarItemDefaults.colors(
                 selectedIconColor = Gold,
@@ -77,11 +79,11 @@ fun BottomNavBar(
             icon = {
                 Icon(
                     Icons.Default.ExitToApp,
-                    contentDescription = "Logout"
+                    contentDescription = stringResource(R.string.logout)
                 )
             },
             label = {
-                Text("Logout")
+                Text(stringResource(R.string.logout2))
             },
             colors = NavigationBarItemDefaults.colors(
                 selectedIconColor = Gold,

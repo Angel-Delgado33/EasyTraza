@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import cat.copernic.easytrazaandroid2.R
 
 @Composable
 fun FilterDropdown(
@@ -55,7 +57,7 @@ fun FilterDropdown(
             }
 
             DropdownMenuItem(
-                text = { Text("Todos", color = Color(0xFFFFD000)) },
+                text = { Text(stringResource(R.string.todos), color = Color(0xFFFFD000)) },
                 onClick = {
                     expanded = false
                     onSelect(null)

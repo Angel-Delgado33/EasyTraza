@@ -92,7 +92,7 @@ function abrirModalCard(usuario) {
         localStorage.setItem("usuario", JSON.stringify(data.user));
 
         modal.remove();
-        window.location.href = "/home.html";
+        window.location.href = "/estadistiques.html";
     };
 }
 

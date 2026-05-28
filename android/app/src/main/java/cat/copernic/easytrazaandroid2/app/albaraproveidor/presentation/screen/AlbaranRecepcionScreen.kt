@@ -12,7 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cat.copernic.easytrazaandroid2.R
 import cat.copernic.easytrazaandroid2.app.albaraproveidor.presentation.components.DatePickerField
 import cat.copernic.easytrazaandroid2.app.albaraproveidor.presentation.components.SearchableDropdown
 import cat.copernic.easytrazaandroid2.app.albaraproveidor.presentation.viewmodel.AlbaranViewModel
@@ -45,7 +47,7 @@ fun AlbaranRecepcionScreen(
 
             val file = File(
                 context.cacheDir,
-                "albaran_${System.currentTimeMillis()}.jpg"
+                context.getString(R.string.albaran_jpg, System.currentTimeMillis())
             )
 
             val outputStream = FileOutputStream(file)
@@ -77,7 +79,7 @@ fun AlbaranRecepcionScreen(
                 contentColor = Gold
             )
         ) {
-            Text("📸 Escanear albarán")
+            Text(stringResource(R.string.escanear_albar_n))
         }
 
         Spacer(Modifier.height(12.dp))
@@ -91,7 +93,7 @@ fun AlbaranRecepcionScreen(
         TextField(
             value = draft.numeroAlbara,
             onValueChange = viewModel::updateNumero,
-            label = { Text("Número albarán") },
+            label = { Text(stringResource(R.string.n_mero_albar_n)) },
             modifier = Modifier.fillMaxWidth(),
             colors = TextFieldDefaults.colors(
                 focusedTextColor = White,
@@ -126,7 +128,7 @@ fun AlbaranRecepcionScreen(
             onItemSelected = { proveedor ->
                 viewModel.updateProveedor(proveedor.id, proveedor.nombre)
             },
-            label = "Proveedor",
+            label = stringResource(R.string.proveedor),
             itemText = { it.nombre }
         )
 
@@ -140,7 +142,7 @@ fun AlbaranRecepcionScreen(
                 contentColor = Gold
             )
         ) {
-            Text("+ Añadir lote")
+            Text(stringResource(R.string.a_adir_lote))
         }
 
         Spacer(Modifier.height(12.dp))
@@ -166,7 +168,7 @@ fun AlbaranRecepcionScreen(
                                 it.copy(codigo = value)
                             }
                         },
-                        label = { Text("Código") },
+                        label = { Text(stringResource(R.string.c_digo)) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = TextFieldDefaults.colors(
                             focusedTextColor = White,
@@ -199,7 +201,7 @@ fun AlbaranRecepcionScreen(
                                 )
                             }
                         },
-                        label = "Materia prima",
+                        label = stringResource(R.string.materia_prima),
                         itemText = { it.nombre }
                     )
 
@@ -212,7 +214,7 @@ fun AlbaranRecepcionScreen(
                                 it.copy(cantidad = value)
                             }
                         },
-                        label = { Text("Cantidad") },
+                        label = { Text(stringResource(R.string.cantidad)) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = TextFieldDefaults.colors(
                             focusedTextColor = White,
@@ -236,7 +238,7 @@ fun AlbaranRecepcionScreen(
                             contentColor = White
                         )
                     ) {
-                        Text("Eliminar lote")
+                        Text(stringResource(R.string.eliminar_lote))
                     }
                 }
             }
@@ -252,7 +254,7 @@ fun AlbaranRecepcionScreen(
                 contentColor = Bg
             )
         ) {
-            Text("✔ Confirmar albarán")
+            Text(stringResource(R.string.confirmar_albar_n))
         }
 
         state.error?.let {
@@ -263,7 +265,7 @@ fun AlbaranRecepcionScreen(
         if (state.success) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "✔ Guardado correctamente",
+                text = stringResource(R.string.guardado_correctamente),
                 color = Color(0xFF2E7D32)
             )
         }

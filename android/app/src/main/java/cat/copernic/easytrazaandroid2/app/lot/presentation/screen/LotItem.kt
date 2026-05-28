@@ -7,7 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cat.copernic.easytrazaandroid2.R
 import cat.copernic.easytrazaandroid2.app.lot.domain.model.Lot
 
 private val BgCard = Color(0x59000000)
@@ -48,22 +50,22 @@ fun LotItem(
         ) {
 
             Text(
-                text = "Código: ${lot.codigo}",
+                text = stringResource(R.string.c_digo2, lot.codigo),
                 color = Gold
             )
 
             Text(
-                text = "Materia: ${lot.materia}",
+                text = stringResource(R.string.materia, lot.materia),
                 color = Text
             )
 
             Text(
-                text = "Cantidad: ${lot.cantidad}",
+                text = stringResource(R.string.cantidad2, lot.cantidad),
                 color = Text
             )
 
             Text(
-                text = "Caducidad: ${lot.caducidad ?: "-"}",
+                text = stringResource(R.string.caducidad, lot.caducidad ?: "-"),
                 color = Text
             )
 

@@ -6,7 +6,17 @@ import cat.copernic.easytrazaandroid2.app.settings.data.IpPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
+/**
+ * ViewModel encargado de gestionar la configuración de la IP del servidor.
+ *
+ * Se encarga de:
+ * - Cargar la IP guardada desde almacenamiento local
+ * - Mantener el estado reactivo de la IP en la UI
+ * - Validar el formato de la IP y el puerto antes de guardarlo
+ * - Persistir los cambios en DataStore
+ *
+ * Actúa como intermediario entre la UI de settings y la capa de persistencia.
+ */
 class SettingsViewModel(
     private val prefs: IpPreferences
 ) : ViewModel() {

@@ -11,7 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cat.copernic.easytrazaandroid2.R
 import cat.copernic.easytrazaandroid2.app.settings.presentation.viewmodel.SettingsViewModel
 
 @Composable
@@ -56,13 +58,13 @@ fun SettingsScreen(
             ) {
 
                 Text(
-                    text = "Configuración",
+                    text = stringResource(R.string.configuraci_n),
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge
                 )
 
                 Text(
-                    text = "Introduce la IP y puerto del backend",
+                    text = stringResource(R.string.introduce_la_ip_y_puerto_del_backend),
                     color = Color.LightGray,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -74,7 +76,7 @@ fun SettingsScreen(
                         viewModel.updateIp(it)
                     },
                     label = {
-                        Text("Ej: 10.0.2.2:8080")
+                        Text(stringResource(R.string.ej_10_0_2_2_8080))
                     },
                     singleLine = true,
                     isError = showError,
@@ -96,14 +98,14 @@ fun SettingsScreen(
 
                 if (showError) {
                     Text(
-                        text = "IP o puerto inválido (ej: 10.0.2.2:8080)",
+                        text = stringResource(R.string.ip_o_puerto_inv_lido_ej_10_0_2_2_8080),
                         color = Color.Red,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
                 Text(
-                    text = "⚠️ Debes reiniciar la aplicación después de cambiar la IP",
+                    text = stringResource(R.string.debes_reiniciar_la_aplicaci_n_despu_s_de_cambiar_la_ip),
                     color = Color(0xFFFFC107),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -116,7 +118,7 @@ fun SettingsScreen(
                 ) {
 
                     TextButton(onClick = onBack) {
-                        Text("Cancelar")
+                        Text(stringResource(R.string.cancelar3))
                     }
 
                     Button(
@@ -141,7 +143,7 @@ fun SettingsScreen(
                             onBack()
                         }
                     ) {
-                        Text("Guardar")
+                        Text(stringResource(R.string.guardar))
                     }
                 }
             }
