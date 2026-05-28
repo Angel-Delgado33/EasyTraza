@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Home - Usuarios</title>
+
+        <link rel="stylesheet" href="/sidebar.css">
+
+        <style>
+            /* ===== LAYOUT GENERAL ===== */
+            body {
+                margin: 0;
+                background: #0f0a08;
+                color: white;
+            }
+
+            .main-content {
+                margin-left: 220px;
+                padding: 20px;
+            }
+
+            h1 {
+                color: #ffd000;
+                margin-bottom: 20px;
+            }
+
+            /* ===== INPUTS ===== */
+            .search-box,
+            input,
+            select,
+            textarea {
+                width: 100%;
+                padding: 10px;
+                margin-bottom: 15px;
+
+                border-radius: 10px;
+                border: 1px solid rgba(255, 208, 0, 0.3);
+
+                background: rgba(0,0,0,0.4);
+                color: white;
+                outline: none;
+            }
+
+            /* ===== BOTONES ===== */
+            .btn-primary {
+                padding: 10px 15px;
+                border-radius: 12px;
+                border: 1px solid #ffd000;
+                background: rgba(255,140,0,0.25);
+                color: white;
+                cursor: pointer;
+                margin-bottom: 20px;
+                transition: 0.2s;
+            }
+
+            .btn-primary:hover {
+                background: rgba(255,140,0,0.4);
+            }
+
+            .btn-save {
+                background: #2f7d32;
+                padding: 8px 12px;
+                border-radius: 8px;
+                border: none;
+                color: white;
+                cursor: pointer;
+            }
+
+            .btn-cancel {
+                background: #444;
+                padding: 8px 12px;
+                border-radius: 8px;
+                border: none;
+                color: white;
+                cursor: pointer;
+            }
+
+            .btn-delete {
+                background: #b33a3a;
+                padding: 8px 12px;
+                border-radius: 8px;
+                border: none;
+                color: white;
+                cursor: pointer;
+            }
+
+            /* ===== TABLAS ===== */
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                background: rgba(0,0,0,0.3);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            th {
+                padding: 12px;
+                color: #ffd000;
+                background: rgba(0,0,0,0.5);
+            }
+
+            td {
+                padding: 12px;
+                color: white;
+            }
+
+            td button {
+                margin-right: 5px;
+                padding: 6px 10px;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+            }
+
+            td button.edit {
+                background: #3a7bd5;
+                color: white;
+            }
+
+            td button.delete {
+                background: #b33a3a;
+                color: white;
+            }
+
+            /* ===== MODAL ===== */
+            .modal {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.7);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 999;
+            }
+
+            .modal-content {
+                background: #1a0f0a;
+                padding: 25px;
+                border-radius: 12px;
+                width: 350px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-content input,
+            .modal-content select {
+                padding: 10px;
+                border-radius: 8px;
+                border: none;
+                background: #2a1712;
+                color: white;
+            }
+
+            /* ===== MODAL ACTIONS ===== */
+            .modal-actions {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 10px;
+            }
+
+            /* ===== TOASTS ===== */
+            #toast-container {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+            }
+
+            .toast {
+                padding: 10px 15px;
+                margin-bottom: 10px;
+                border-radius: 10px;
+                color: white;
+                animation: fadeIn 0.3s ease;
+            }
+
+            .toast.success {
+                background: #2f7d32;
+            }
+
+            .toast.error {
+                background: #b33a3a;
+            }
+
+            .toast.warning {
+                background: #c98c00;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* ===== CONFIRM MODAL ===== */
+            #confirmModal {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.7);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+            }
+        </style>
+
+        <script src="/sidebar.js" defer></script>
+        <script src="/home.js" defer></script>
+    </head>
+
+    <body>
+        <div id="toast-container"></div>
+        <div id="sidebar-container"></div>
+
+        <!-- MODAL CONFIRM DELETE -->
+        <div id="confirmModal" class="modal">
+            <div class="modal-content">
+
+                <h3>⚠️ Confirmar eliminación</h3>
+                <p id="confirmText">¿Seguro que quieres eliminar este usuario?</p>
+
+                <div class="modal-actions">
+                    <button class="btn-delete" id="confirmDeleteBtn">Eliminar</button>
+                    <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+                </div>
+
+            </div>
+        </div>
+        <script>
+            fetch("/sidebar.html")
+                    .then(r => r.text())
+                    .then(html => {
+                        document.getElementById("sidebar-container").innerHTML = html;
+                        if (typeof initSidebar === "function")
+                            initSidebar();
+                    });
+        </script>
+
+        <div class="main-content">
+
+            <h1>👤 Trabajadores</h1>
+
+            <input class="search-box" id="search" placeholder="Buscar usuario..." onkeyup="filterUsers()">
+
+            <button class="btn-primary" onclick="openModal()">+ Nuevo usuario</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaUsers"></tbody>
+            </table>
+
+        </div>
+
+        <!-- MODAL -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+
+                <h3 id="modalTitle">Nuevo usuario</h3>
+
+                <input id="nombre" placeholder="Nombre completo">
+                <input id="email" placeholder="Email">
+                <input id="password" placeholder="Contraseña (solo crear)">
+
+                <select id="rol">
+                    <option value="TREBALLADOR">TREBALLADOR</option>
+                    <option value="ADMIN">ADMIN</option>
+                </select>
+
+                <div class="modal-actions">
+                    <button class="btn-save" id="btnSave" onclick="saveUser()">✔ Guardar</button>
+                    <button class="btn-cancel" onclick="closeModal()">✖ Cancelar</button>
+                </div>
+
+            </div>
+        </div>
+
+    </body>
+</html>

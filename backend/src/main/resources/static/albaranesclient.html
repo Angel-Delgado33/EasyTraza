@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Albaranes Cliente</title>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/albaranes.css">
+
+  <script src="/albaranesclient.js" defer></script>
+  <script src="/sidebar.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1>📦 Albaranes de cliente</h1>
+
+    <button class="btn-primary"
+      onclick="window.location.href='/albaranesclientform.html'">
+      + Nuevo albarán cliente
+    </button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaAlbaranesClient"></tbody>
+    </table>
+
+  </div>
+</div>
+
+</body>
+</html>

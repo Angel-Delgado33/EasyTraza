@@ -1,0 +1,53 @@
+.main-content {
+    margin-left: 220px;
+    padding: 20px;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    margin-bottom: 30px;
+}
+
+.top-bar button {
+
+    width: 45px;
+    height: 45px;
+
+    border: none;
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    background: #ff9800;
+    color: white;
+
+    transition: 0.2s;
+}
+
+.top-bar button:hover {
+    transform: scale(1.05);
+}
+
+.top-bar h2 {
+    color: white;
+    min-width: 220px;
+    text-align: center;
+}
+
+.chart-container {
+
+    background: rgba(0,0,0,0.35);
+
+    border-radius: 20px;
+
+    padding: 20px;
+
+    height: 500px;
+}

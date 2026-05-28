@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Albarán</title>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/albaranes.css">
+
+  <script src="/albaranform.js" defer></script>
+  <script src="/sidebar.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1 id="titulo">Albarán</h1>
+
+    <!-- OCR -->
+    <div class="form-group">
+      <label>📷 Importar albarán (OCR)</label>
+      <input type="file" id="ocrFile" accept="image/*">
+      <button class="btn-primary" onclick="procesarOCR()">Procesar OCR</button>
+    </div>
+
+    <hr>
+
+    <!-- NUMERO -->
+    <div class="form-group">
+      <label>Número albarán</label>
+      <input id="numeroAlbara">
+    </div>
+
+    <!-- PROVEEDOR -->
+    <div class="form-group">
+      <label>Proveedor</label>
+      <select id="proveidor"></select>
+    </div>
+
+    <!-- CREADO POR (OCULTO EN CREATE) -->
+    <div id="creadoPorGroup" class="form-group">
+      <label>Creado por</label>
+      <input id="creatPerNom" disabled placeholder="Generado automáticamente">
+    </div>
+
+    <!-- FECHA -->
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="dataEntrada">
+    </div>
+
+    <hr>
+
+    <button id="btnAddLote" class="btn-primary" onclick="addLote()">
+      + Añadir lote
+    </button>
+
+    <div id="lotesContainer" class="lotes-container"></div>
+
+    <div class="modal-actions">
+      <button id="btnGuardar" class="btn-save" onclick="guardarAlbara()">
+        Guardar
+      </button>
+
+      <button class="btn-cancel" onclick="window.location.href='/albaranes.html'">
+        Volver
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+</body>
+</html>

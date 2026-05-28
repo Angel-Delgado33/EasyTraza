@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Albaranes</title>
+
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/albaranes.css">
+
+  <script src="/albaranes.js" defer></script>
+  <script src="/sidebar.js" defer></script>
+</head>
+
+<body>
+
+<div id="sidebar-container"></div>
+
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
+
+<div class="main-content">
+  <div class="container">
+
+    <h1>📦 Albaranes de proveedor</h1>
+
+    <button class="btn-primary"
+            onclick="window.location.href='/albaranform.html'">
+      + Nuevo albarán
+    </button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nº Albarán</th>
+          <th>Fecha</th>
+          <th>Creado por</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaAlbaranes"></tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <p id="confirmText">¿Seguro que quieres eliminar?</p>
+
+    <div class="confirm-actions">
+      <button id="confirmYes">Sí</button>
+      <button id="confirmNo">No</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+</body>
+</html>
