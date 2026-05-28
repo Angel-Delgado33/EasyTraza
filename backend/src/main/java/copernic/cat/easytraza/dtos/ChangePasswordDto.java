@@ -7,8 +7,15 @@ package copernic.cat.easytraza.dtos;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * DTO utilizado para el cambio de contraseña de un usuario autenticado.
  *
- * @author angel
+ * <p>
+ * Contiene la contraseña actual y la nueva contraseña que el usuario desea
+ * establecer.</p>
+ *
+ * <p>
+ * Se utiliza en el endpoint de cambio de contraseña dentro del perfil de
+ * usuario.</p>
  */
 public class ChangePasswordDto {
 

@@ -7,8 +7,12 @@ package copernic.cat.easytraza.dtos;
 import copernic.cat.easytraza.enums.UsuariRol;
 
 /**
+ * DTO utilizado para representar un usuario en formato tarjeta (vista
+ * resumida).
  *
- * @author angel
+ * <p>
+ * Se usa principalmente en listados donde solo se necesitan datos básicos del
+ * usuario como identificación, nombre y rol.</p>
  */
 public class UsuariCardDto {
 

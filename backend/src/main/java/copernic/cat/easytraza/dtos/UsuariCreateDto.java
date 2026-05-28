@@ -9,8 +9,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * DTO utilizado para la creación de usuarios.
  *
- * @author angel
+ * <p>Se emplea para transferir los datos necesarios desde el frontend
+ * al backend en el proceso de registro o creación de un usuario.</p>
  */
 public class UsuariCreateDto {
 

@@ -8,8 +8,10 @@ import copernic.cat.easytraza.entities.AlbaraProveidor;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
+ * Repositorio JPA para la entidad {@link AlbaraProveidor}.
  *
- * @author angel
+ * <p>Permite realizar operaciones CRUD sobre los albaranes de proveedor
+ * sin necesidad de implementación manual.</p>
  */
 public interface AlbaraProveidorRepository extends JpaRepository<AlbaraProveidor, Long> {
 }

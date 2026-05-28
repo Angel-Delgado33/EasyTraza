@@ -7,8 +7,13 @@ package copernic.cat.easytraza.dtos;
 import java.time.LocalDate;
 
 /**
+ * DTO de listado de lotes.
  *
- * @author angel
+ * <p>Se utiliza para mostrar información resumida de los lotes en vistas
+ * de consulta o listados.</p>
+ *
+ * <p>Incluye información del lote, materia prima asociada, albarán
+ * y fechas relevantes de producción y entrada.</p>
  */
 public class LotListDto {
 

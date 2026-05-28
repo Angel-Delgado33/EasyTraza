@@ -21,8 +21,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Entidad que representa un albarán de cliente.
  *
- * @author angel
+ * <p>
+ * Un albarán de cliente agrupa las líneas de producción asociadas a una entrega
+ * realizada a un cliente, junto con su estado y fechas relevantes.</p>
+ *
+ * <p>
+ * Gestiona la relación con el cliente y las líneas de producción asociadas.</p>
  */
 @Entity
 public class AlbaraClient {

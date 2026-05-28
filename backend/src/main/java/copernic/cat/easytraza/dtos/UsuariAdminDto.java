@@ -7,8 +7,11 @@ package copernic.cat.easytraza.dtos;
 import copernic.cat.easytraza.enums.UsuariRol;
 
 /**
+ * DTO utilizado para la vista administrativa de usuarios.
  *
- * @author angel
+ * <p>
+ * Proporciona una representación simplificada del usuario, incluyendo solo los
+ * datos necesarios para gestión administrativa.</p>
  */
 public class UsuariAdminDto {
 
@@ -24,8 +27,19 @@ public class UsuariAdminDto {
         this.rol = rol;
     }
 
-    public Long getId() { return id; }
-    public String getNombreCompleto() { return nombreCompleto; }
-    public String getEmail() { return email; }
-    public UsuariRol getRol() { return rol; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public UsuariRol getRol() {
+        return rol;
+    }
 }

@@ -5,11 +5,13 @@
 package copernic.cat.easytraza.enums;
 
 /**
+ * Estados posibles de un albarán de cliente.
  *
- * @author angel
+ * <p>
+ * Define el ciclo de vida básico de un albarán desde su creación hasta su
+ * entrega al cliente.</p>
  */
 public enum EstatAlbaraClient {
     PENDENT,
     LLIURAT
 }
-

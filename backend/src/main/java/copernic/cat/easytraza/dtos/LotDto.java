@@ -5,16 +5,16 @@
 package copernic.cat.easytraza.dtos;
 
 import copernic.cat.easytraza.enums.EstatLot;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
+ * DTO que representa un lote de materia prima.
  *
- * @author angel
+ * <p>Se utiliza para transferir información de lotes asociados a albaranes
+ * de proveedor y procesos de producción.</p>
+ *
+ * <p>Incluye identificadores, estado, fechas de caducidad y datos de la materia prima.</p>
  */
 public class LotDto {
 

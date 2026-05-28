@@ -6,14 +6,22 @@ package copernic.cat.easytraza.security;
 
 import copernic.cat.easytraza.entities.Usuari;
 import copernic.cat.easytraza.repository.UsuariRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
 /**
+ * Servicio encargado de obtener el usuario autenticado actualmente.
  *
- * @author angel
+ * <p>
+ * Se basa en el contexto de seguridad de Spring Security para recuperar el
+ * email del usuario autenticado y cargar su entidad desde la base de datos.</p>
  */
 @Service
 public class CurrentUserService {
+      private static final Logger logger =
+            LoggerFactory.getLogger(CurrentUserService.class);
 
     private final UsuariRepository repo;
 
@@ -21,13 +29,19 @@ public class CurrentUserService {
         this.repo = repo;
     }
 
+    /**
+     * Obtiene el usuario actualmente autenticado en el sistema.
+     *
+     * @return entidad {@link Usuari} del usuario logueado
+     * @throws RuntimeException si el usuario no existe en la base de datos
+     */
     public Usuari getCurrentUser() {
 
         String email = SecurityContextHolder
                 .getContext()
                 .getAuthentication()
                 .getName();
-
+ logger.info("Obteniendo usuario actual autenticado: {}", email);
         return repo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }

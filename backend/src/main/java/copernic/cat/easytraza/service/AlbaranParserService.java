@@ -11,24 +11,65 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
+ * Servicio encargado de parsear texto de albaranes de proveedores y
+ * transformarlo en un DTO estructurado ({@link AlbaraProveidorDto}).
+ *
+ * <p>
+ * Este servicio extrae información como:
+ * <ul>
+ * <li>Número de albarán</li>
+ * <li>Fecha de entrada</li>
+ * <li>Proveedor</li>
+ * <li>Lotes con producto, cantidad y fecha de consumo preferente</li>
+ * </ul>
  *
  * @author angel
  */
 @Service
 public class AlbaranParserService {
-    
-    private String normalizar(String s) {
-    return s == null ? null :
-            s.toLowerCase()
-            .replaceAll("[^a-z0-9 ]", "")
-            .replaceAll("\\s+", " ")
-            .trim();
-}
 
+    private static final Logger log
+            = LoggerFactory.getLogger(AlbaranParserService.class);
+
+    /**
+     * Normaliza un texto eliminando caracteres especiales, convirtiéndolo a
+     * minúsculas y reduciendo espacios múltiples.
+     *
+     * @param s texto de entrada a normalizar
+     * @return texto normalizado o null si la entrada es null
+     */
+    private String normalizar(String s) {
+        return s == null ? null
+                : s.toLowerCase()
+                        .replaceAll("[^a-z0-9 ]", "")
+                        .replaceAll("\\s+", " ")
+                        .trim();
+    }
+
+    /**
+     * Parsea el texto completo de un albarán de proveedor y lo convierte en un
+     * objeto estructurado {@link AlbaraProveidorDto}.
+     *
+     * <p>
+     * El método intenta extraer de forma flexible:
+     * <ul>
+     * <li>Número de albarán (ALBARÁN / ALB)</li>
+     * <li>Fecha de entrada (FECHA dd/MM/yyyy)</li>
+     * <li>Nombre del proveedor (PROVEEDOR / PROV)</li>
+     * <li>Líneas de lotes con código, cantidad, fecha y producto</li>
+     * </ul>
+     *
+     * @param text texto bruto del albarán (OCR o entrada manual)
+     * @return objeto {@link AlbaraProveidorDto} con los datos parseados. Nunca
+     * devuelve null (puede devolver DTO vacío si no hay datos válidos)
+     */
     public AlbaraProveidorDto parse(String text) {
+        log.info("Iniciando parseo de albarán OCR");
 
         AlbaraProveidorDto dto = new AlbaraProveidorDto();
 
@@ -37,9 +78,9 @@ public class AlbaranParserService {
         }
 
         String cleanText = text.replace("\r", "\n");
-
+        log.debug("Texto normalizado preparado para parsing");
         // =========================
-        // 🧾 1. NÚMERO ALBARÁN (FIABLE)
+        // 🧾 1. NÚMERO ALBARÁN 
         // =========================
         Matcher mNum = Pattern.compile(
                 "(?:ALBAR[AÁ]N|ALB)\\s*[:\\-]?\\s*([A-Z0-9\\-]{4,})",
@@ -48,10 +89,11 @@ public class AlbaranParserService {
 
         if (mNum.find()) {
             dto.setNumeroAlbara(mNum.group(1).trim());
+            log.info("Número de albarán detectado: {}", dto.getNumeroAlbara());
         }
 
         // =========================
-        // 📅 2. FECHA (SOLO SI INDICADA)
+        // 📅 2. FECHA 
         // =========================
         Matcher mDate = Pattern.compile(
                 "(?:FECHA)\\s*[:\\-]?\\s*(\\d{2})[\\/\\-](\\d{2})[\\/\\-](\\d{4})",
@@ -64,6 +106,7 @@ public class AlbaranParserService {
                     Integer.parseInt(mDate.group(2)),
                     Integer.parseInt(mDate.group(1))
             ));
+            log.info("Fecha de entrada detectada: {}", dto.getDataEntrada());
         }
 
         // =========================
@@ -81,13 +124,15 @@ public class AlbaranParserService {
                     .trim();
 
             dto.setProveidorNom(nombre);
+            log.info("Proveedor detectado: {}", nombre);
         }
 
         // =========================
-// 📦 LOTES FLEXIBLES (REAL)
+// 📦 LOTES FLEXIBLES 
 // =========================
         List<LotDto> lots = new ArrayList<>();
         String[] lines = cleanText.split("\n");
+        log.debug("Procesando líneas OCR: {}", lines.length);
 
         for (String line : lines) {
 
@@ -172,10 +217,11 @@ public class AlbaranParserService {
             if (lot.getLoteCodigo() != null) {
                 lots.add(lot);
             }
+            log.debug("Lote detectado: {}", lot.getLoteCodigo());
         }
 
         dto.setLots(lots);
-
+        log.info("Parseo completado: {} lotes detectados", lots.size());
         return dto;
     }
 }

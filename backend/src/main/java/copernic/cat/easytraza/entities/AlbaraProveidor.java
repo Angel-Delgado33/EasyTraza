@@ -18,8 +18,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Entidad que representa un albarán de proveedor.
  *
- * @author angel
+ * <p>
+ * Un albarán de proveedor registra la entrada de mercancía o materia prima
+ * procedente de un proveedor, incluyendo los lotes asociados y el usuario que
+ * lo ha creado.</p>
  */
 @Entity
 public class AlbaraProveidor {

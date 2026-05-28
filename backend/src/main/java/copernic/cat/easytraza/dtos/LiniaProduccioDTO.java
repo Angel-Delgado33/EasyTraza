@@ -5,8 +5,10 @@
 package copernic.cat.easytraza.dtos;
 
 /**
+  * DTO que representa una línea de producción.
  *
- * @author angel
+ * <p>Se utiliza para transferir la información necesaria para crear o gestionar
+ * una línea de producción dentro de un albarán o proceso productivo.</p>
  */
 public class LiniaProduccioDTO {
 
