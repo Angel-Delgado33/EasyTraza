@@ -1,0 +1,96 @@
+<resources>
+    <string name="app_name">EasyTrazaAndroid2</string>
+
+    <string name="fecha">Data</string>
+    <string name="seleccionar_fecha">Seleccionar data</string>
+
+    <string name="albaran_jpg">albaran_%1$d.jpg</string>
+
+    <string name="escanear_albar_n">📸 Escanejar albarà</string>
+
+    <string name="n_mero_albar_n">Número d’albarà</string>
+
+    <string name="proveedor">Proveïdor</string>
+
+    <string name="a_adir_lote">+ Afegir lot</string>
+
+    <string name="c_digo">Codi</string>
+
+    <string name="materia_prima">Matèria primera</string>
+
+    <string name="cantidad">Quantitat</string>
+
+    <string name="eliminar_lote">Eliminar lot</string>
+
+    <string name="confirmar_albar_n">✔ Confirmar albarà</string>
+
+    <string name="guardado_correctamente">✔ Desat correctament</string>
+
+    <string name="qui_n_eres">Qui ets?</string>
+
+    <string name="servidor">Servidor: %1$s</string>
+
+    <string name="cambiar_ip">Canviar IP</string>
+
+    <string name="todos">Tots</string>
+
+    <string name="c_digo2">Codi: %1$s</string>
+
+    <string name="materia">Matèria: %1$s</string>
+
+    <string name="cantidad2">Quantitat: %1$s</string>
+
+    <string name="caducidad">Caducitat: %1$s</string>
+
+    <string name="lotes">LOTS</string>
+
+    <string name="ocultar_filtros">AMAGAR FILTRES</string>
+
+    <string name="mostrar_filtros">MOSTRAR FILTRES</string>
+
+    <string name="c_digo_lote">Codi lot</string>
+
+    <string name="materia_prima2">Matèria primera</string>
+
+    <string name="fecha_albar_n">Data albarà</string>
+
+    <string name="limpiar_filtros">NETEJAR FILTRES</string>
+
+    <string name="ok">D’acord</string>
+
+    <string name="cancelar">Cancel·lar</string>
+
+    <string name="conflicto_de_lote">Conflicte de lot</string>
+
+    <string name="ya_existe_un_lote_abierto">Ja existeix un lot obert</string>
+
+    <string name="continuar">Continuar</string>
+
+    <string name="cancelar2">Cancel·lar</string>
+
+    <string name="lots">Lots</string>
+
+    <string name="lots2">Lots</string>
+
+    <string name="crear_albar_n">Crear albarà</string>
+
+    <string name="albar_n">Albarà</string>
+
+    <string name="logout">Sortir</string>
+
+    <string name="logout2">Sortir</string>
+
+    <string name="configuraci_n">Configuració</string>
+
+    <string name="introduce_la_ip_y_puerto_del_backend">Introdueix la IP i el port del backend</string>
+
+    <string name="ej_10_0_2_2_8080">Ex: 10.0.2.2:8080</string>
+
+    <string name="ip_o_puerto_inv_lido_ej_10_0_2_2_8080">IP o port invàlid (ex: 10.0.2.2:8080)</string>
+
+    <string name="debes_reiniciar_la_aplicaci_n_despu_s_de_cambiar_la_ip">⚠️ Has de reiniciar l’aplicació després de canviar la IP</string>
+
+    <string name="cancelar3">Cancel·lar</string>
+
+    <string name="guardar">Desar</string>
+</resources>

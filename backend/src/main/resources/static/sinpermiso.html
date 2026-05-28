@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Acceso denegado</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f0a08;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+
+    .box {
+      text-align: center;
+      padding: 30px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #ffd000;
+    }
+
+    h1 {
+      color: #ffd000;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #ccc;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3a7bd5;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h1>⛔ Acceso denegado</h1>
+    <p>No tienes permisos para acceder a esta sección.</p>
+
+    <button onclick="location.href='/estadistiques.html'">
+      Volver al inicio
+    </button>
+  </div>
+
+</body>
+</html>

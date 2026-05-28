@@ -1,0 +1,174 @@
+:root {
+  --bg: #120b08;
+  --panel: rgba(0,0,0,0.35);
+  --panel-strong: rgba(0,0,0,0.55);
+  --border: rgba(255, 208, 0, 0.15);
+  --gold: #ffd000;
+  --text: #ffffff;
+
+  --abierto: #b33a3a;
+  --disponible: #d6a300;
+  --acabado: #2f7d32;
+}
+
+/* ================= LAYOUT ================= */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.main-content {
+  margin-left: 220px;
+  padding: 20px;
+}
+
+/* ================= TITULO ================= */
+.container h1 {
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+/* ================= CARD STYLE ================= */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* ================= INPUTS ================= */
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+
+  border-radius: 8px;
+  border: 1px solid var(--border);
+
+  background: rgba(0,0,0,0.5);
+  color: white;
+
+  outline: none;
+}
+
+/* ================= LABEL ================= */
+label {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* ================= BUTTON ================= */
+button {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+
+  background: rgba(255, 140, 0, 0.2);
+  color: white;
+
+  transition: 0.2s;
+  width: 100%;
+}
+
+button:hover {
+  background: rgba(255, 140, 0, 0.35);
+}
+
+/* ================= SECTION TITLE ================= */
+h2 {
+  color: var(--gold);
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+/* ================= DIVIDER ================= */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+/* ================= READONLY INPUT ================= */
+input[disabled] {
+  background: rgba(0,0,0,0.3);
+  color: #aaa;
+}
+
+/* ================= SMALL HELP TEXT ================= */
+small {
+  color: #aaa;
+  font-size: 12px;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .main-content {
+    margin-left: 0;
+    padding: 10px;
+  }
+}
+.main-content {
+  margin-left: 220px;
+  padding: 20px;
+}
+
+.container h1 {
+  margin-bottom: 20px;
+  color: #ffd000;
+}
+
+.card {
+  background: rgba(0,0,0,0.3);
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.card input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: #2a1712;
+  color: white;
+  border: none;
+}
+
+.btn-primary {
+  padding: 10px 15px;
+  border-radius: 12px;
+  border: 1px solid #ffd000;
+  background: rgba(255,140,0,0.25);
+  color: white;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* TOAST igual que proveedores */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.toast {
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+.toast.success { background: #2f7d32; }
+.toast.error { background: #b33a3a; }
+
+.error {
+  color: #ff4d4d;
+  margin-top: 10px;
+  font-size: 13px;
+}

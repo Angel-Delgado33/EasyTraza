@@ -1,0 +1,232 @@
+== Sprint 2
+=== Daily Standups
+
+==== Divendres 17 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| 
+| Implementació inicial i revisió de la lògica relacionada amb  lots
+|-
+| 6
+|=====================================================================
+
+
+==== Dilluns 20 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Implementació inicial i revisió de la lògica relacionada amb  lots
+| Començar amb el CRUD complet d’albarans i proves de funcionalitat
+|-
+| 6
+|=====================================================================
+
+
+==== Dimecres 22 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar amb el CRUD complet d’albarans i proves de funcionalitats
+| Continuar amb el crud d'albarans i deixar la creació, edició, eliminació i visualització manual gairabé enllestides
+|-
+| 3
+|=====================================================================
+
+
+==== Dijous 23 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+
+| Continuar amb el crud d'albarans i deixar la creació, edició, eliminació i visualització manual gairabé enllestides
+| Preparar integració amb OCR 
+| -
+| 4/3
+|=====================================================================
+
+== Sprint 3
+
+=== Daily Standups
+
+==== Divendres 24 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Preparar integració amb OCR 
+| Revisió de l'esprint i correcció d'errors menors
+|-
+| 6
+|=====================================================================
+
+==== Dilluns  27 Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|  Revisió de l'esprint i correcció d'errors menors
+| Començar amb l'inici/finalització de lots
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 29 d'Abril
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|  Començar amb l'inici/finalització de lots
+| Acabar la lógica d'inici/finalització de lots, fent que només un lot d'una materia primera pugui estar obert al mateix temps
+|-
+| 3
+|=====================================================================
+
+==== Dilluns 4 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la lógica d'inici/finalització de lots, fent que només un lot d'una materia primera pugui estar obert al mateix temps
+| Fer el crud de clients complert i començar el crud albará client
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 6 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Fer el crud de clients complert i començar el crud albará client
+| Acabar la lógica de albará client per a que la linea de producció creada estigui vinculada amb tots els lots oberts en el moment de la creació
+|-
+| 3
+|=====================================================================
+
+==== Dijous 7 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la lógica de albará client per a que la linea de producció creada estigui vinculada amb tots els lots oberts en el moment de la creació
+| Rematar UIX
+|-
+| 3/2
+|=====================================================================
+
+== Sprint 4
+=== Daily Standups
+
+==== Divendres 8 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Rematar UIX
+| Començar a implementar la funcionalitat per a editar perfil
+|-
+| 6
+|=====================================================================
+
+==== Dilluns 11 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar a implementar la funcionalitat per a editar perfil
+| Acabar la implementació de la funcionalitat editar perfil i implementar la de recuperar contrasenya
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 13 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Acabar la implementació de la funcionalitat editar perfil i implementar la de recuperar contrasenya
+| Començar amb el gráfic de productes venuts
+|-
+| 3
+|=====================================================================
+
+==== Dijous 14 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+| Començar amb el gráfic de productes venuts
+| Rematar el gráfic i començar a implementar la identificació mobile
+|-
+| 4/1
+|=====================================================================
+
+== Sprint 5
+=== Daily Standups
+
+==== Divendres 15 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Rematar el gráfic i començar a implementar la identificació mobile
+| Acabar l'implementació de la identificació mobile
+|-
+| 6
+|=====================================================================
+
+==== Dilluns 18 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Acabar l'implementació de la identificació mobile
+| Començar  el llistat de lots a la part mobile
+|-
+| 6
+|=====================================================================
+
+==== Dimecres 20 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Començar  el llistat de lots a la part mobile
+| Implementar el canvi d'estat dels lots al llistat
+|-
+| 3
+|=====================================================================
+
+==== Dijous 21 de Maig
+
+[cols="4*", options="header"]
+|=====================================================================
+| Què es va fer ahir | Què es farà avui | Quins problemes o preocupacions es tenen | Hores treballades (classe/casa)
+
+|Implementar el canvi d'estat dels lots al llistat
+| Afegir filtres de búsqueda al llistat de lots
+|-
+| 4
+|=====================================================================

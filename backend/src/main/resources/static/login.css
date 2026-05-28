@@ -1,0 +1,152 @@
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== BODY ===== */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1a0f0a, #3b1f0f, #ff8c00, #ffd000);
+    color: white;
+    min-height: 100vh;
+}
+
+/* ===== TITULO ===== */
+.title {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 3rem;
+}
+
+/* ===== CONTENEDOR ===== */
+.profiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 50px;
+}
+
+/* ===== TARJETA ===== */
+.profile {
+    width: 160px;
+    height: 200px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 2px solid transparent;
+}
+
+.profile:hover {
+    transform: scale(1.1);
+    border: 2px solid #ffd000;
+}
+
+/* ===== AVATAR ===== */
+.avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffd000, #ff8c00);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #1a0f0a;
+    margin-bottom: 10px;
+}
+
+/* ===== DELETE MODE ===== */
+.delete-mode {
+    border: 2px solid red;
+}
+
+/* ===== BOTÓN ELIMINAR ===== */
+.delete-mode-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 18px;
+    background: #ff3b3b;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}
+
+/* ===== MODAL ===== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-content {
+    background: #1a0f0a;
+    padding: 25px;
+    border-radius: 12px;
+    width: 300px;
+    text-align: center;
+}
+
+/* ===== BOTONES MODAL ===== */
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button.danger {
+    background: red;
+    color: white;
+}
+
+button.primary {
+    background: #ff8c00;
+}
+
+/* ===== INPUT ===== */
+input, select {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+}
+.delete-mode-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 18px;
+    background: #ff8c00;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}
+#manualLoginBtn {
+    bottom: 80px;
+}
+
+#forgotPasswordBtn {
+    bottom: 20px;
+}
