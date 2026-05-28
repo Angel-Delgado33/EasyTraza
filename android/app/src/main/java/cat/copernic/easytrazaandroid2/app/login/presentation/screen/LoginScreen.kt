@@ -14,8 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import cat.copernic.easytrazaandroid2.R
 import cat.copernic.easytrazaandroid2.app.login.domain.model.User
 import cat.copernic.easytrazaandroid2.app.login.presentation.viewmodel.LoginViewModel
 
@@ -52,9 +54,9 @@ fun LoginScreen(
 
             Spacer(Modifier.height(40.dp))
 
-            Text("¿Quién eres?", color = Color.White)
+            Text(stringResource(R.string.qui_n_eres), color = Color.White)
 
-            Text("Servidor: ${state.currentIp}", color = Color.White)
+            Text(stringResource(R.string.servidor, state.currentIp), color = Color.White)
 
             Spacer(Modifier.height(16.dp))
 
@@ -95,7 +97,7 @@ fun LoginScreen(
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Text("Cambiar IP")
+            Text(stringResource(R.string.cambiar_ip))
         }
     }
 }

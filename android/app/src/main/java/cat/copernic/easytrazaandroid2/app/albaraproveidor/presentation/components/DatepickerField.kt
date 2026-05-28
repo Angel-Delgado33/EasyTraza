@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import cat.copernic.easytrazaandroid2.R
 import java.util.Calendar
 
 private val BgCard = Color(0xFF1A0F0A)
@@ -28,7 +30,7 @@ fun DatePickerField(
     TextField(
         value = value,
         onValueChange = {},
-        label = { Text("Fecha") },
+        label = { Text(stringResource(R.string.fecha)) },
         modifier = Modifier.fillMaxWidth(),
         readOnly = true,
         colors = TextFieldDefaults.colors(
@@ -57,7 +59,7 @@ fun DatePickerField(
             }) {
                 Icon(
                     imageVector = Icons.Filled.DateRange,
-                    contentDescription = "Seleccionar fecha",
+                    contentDescription = stringResource(R.string.seleccionar_fecha),
                     tint = Gold
                 )
             }
