@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cat.copernic.easytrazaandroid2.app.albaraproveidor.presentation.viewmodel.AlbaranViewModel
 import cat.copernic.easytrazaandroid2.app.login.presentation.screen.LoginScreen
 import cat.copernic.easytrazaandroid2.app.login.presentation.viewmodel.LoginViewModel
 import cat.copernic.easytrazaandroid2.app.lot.presentation.viewmodel.LotViewModel
@@ -15,7 +16,8 @@ import cat.copernic.easytrazaandroid2.app.data.remote.SessionManager
 fun AppNavHost(
     loginViewModel: LoginViewModel,
     settingsViewModel: SettingsViewModel,
-    lotViewModel: LotViewModel
+    lotViewModel: LotViewModel,
+    albaranViewModel: AlbaranViewModel
 ) {
 
     val navController = rememberNavController()
@@ -44,6 +46,7 @@ fun AppNavHost(
         composable("main") {
             MainScreen(
                 lotViewModel = lotViewModel,
+                albaranViewModel = albaranViewModel,
                 onLogout = {
 
                     SessionManager.token = null

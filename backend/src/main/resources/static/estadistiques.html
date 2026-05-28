@@ -14,7 +14,16 @@
 </head>
 
 <body>
+<div id="sidebar-container"></div>
 
+<script>
+fetch("/sidebar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("sidebar-container").innerHTML = html;
+    if (typeof initSidebar === "function") initSidebar();
+  });
+</script>
 <div id="sidebar-container"></div>
 
 <div class="main-content">

@@ -8,7 +8,7 @@ class AuthInterceptor(
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-
+        println("TOKEN ENVIADO: ${tokenProvider()}")
         val token = tokenProvider()
 
         val request = if (token != null) {
@@ -21,4 +21,5 @@ class AuthInterceptor(
 
         return chain.proceed(request)
     }
+
 }
