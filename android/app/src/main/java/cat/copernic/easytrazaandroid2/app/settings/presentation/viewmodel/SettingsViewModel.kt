@@ -26,9 +26,29 @@ class SettingsViewModel(
         _ip.value = newIp
     }
 
-    fun saveIp() {
+    fun saveIp(onError: () -> Unit = {}) {
+
+        val value = _ip.value.trim()
+
+        val regex = Regex(
+            "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}" +
+                    "(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d):(\\d{1,5})$"
+        )
+
+        if (!regex.matches(value)) {
+            onError()
+            return
+        }
+
+        val port = value.substringAfter(":").toIntOrNull()
+
+        if (port == null || port !in 1..65535) {
+            onError()
+            return
+        }
+
         viewModelScope.launch {
-            prefs.saveIp(_ip.value)
+            prefs.saveIp(value)
         }
     }
 }
