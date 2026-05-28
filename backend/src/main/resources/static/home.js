@@ -17,7 +17,7 @@ function headers() {
     "Authorization": "Bearer " + getToken()
   };
 }
-const user = JSON.parse(localStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("usuario"));
 
 if (!user || user.rol !== "ADMIN") {
   window.location.href = "/sinpermiso.html";

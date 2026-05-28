@@ -3,7 +3,11 @@ const API = "/api/productos-finales";
 let productosOriginal = [];
 let editingId = null;
 let deleteTargetId = null;
+const user = JSON.parse(localStorage.getItem("usuario"));
 
+if (!user || user.rol !== "ADMIN") {
+  window.location.href = "/sinpermiso.html";
+}
 /* =========================
    TOASTS
 ========================= */
