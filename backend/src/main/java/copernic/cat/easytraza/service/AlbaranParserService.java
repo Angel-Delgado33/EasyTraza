@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,6 +32,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AlbaranParserService {
+
+    private static final Logger log
+            = LoggerFactory.getLogger(AlbaranParserService.class);
 
     /**
      * Normaliza un texto eliminando caracteres especiales, convirtiéndolo a
@@ -64,6 +69,7 @@ public class AlbaranParserService {
      * devuelve null (puede devolver DTO vacío si no hay datos válidos)
      */
     public AlbaraProveidorDto parse(String text) {
+        log.info("Iniciando parseo de albarán OCR");
 
         AlbaraProveidorDto dto = new AlbaraProveidorDto();
 
@@ -72,9 +78,9 @@ public class AlbaranParserService {
         }
 
         String cleanText = text.replace("\r", "\n");
-
+        log.debug("Texto normalizado preparado para parsing");
         // =========================
-        // 🧾 1. NÚMERO ALBARÁN (FIABLE)
+        // 🧾 1. NÚMERO ALBARÁN 
         // =========================
         Matcher mNum = Pattern.compile(
                 "(?:ALBAR[AÁ]N|ALB)\\s*[:\\-]?\\s*([A-Z0-9\\-]{4,})",
@@ -83,10 +89,11 @@ public class AlbaranParserService {
 
         if (mNum.find()) {
             dto.setNumeroAlbara(mNum.group(1).trim());
+            log.info("Número de albarán detectado: {}", dto.getNumeroAlbara());
         }
 
         // =========================
-        // 📅 2. FECHA (SOLO SI INDICADA)
+        // 📅 2. FECHA 
         // =========================
         Matcher mDate = Pattern.compile(
                 "(?:FECHA)\\s*[:\\-]?\\s*(\\d{2})[\\/\\-](\\d{2})[\\/\\-](\\d{4})",
@@ -99,6 +106,7 @@ public class AlbaranParserService {
                     Integer.parseInt(mDate.group(2)),
                     Integer.parseInt(mDate.group(1))
             ));
+            log.info("Fecha de entrada detectada: {}", dto.getDataEntrada());
         }
 
         // =========================
@@ -116,13 +124,15 @@ public class AlbaranParserService {
                     .trim();
 
             dto.setProveidorNom(nombre);
+            log.info("Proveedor detectado: {}", nombre);
         }
 
         // =========================
-// 📦 LOTES FLEXIBLES (REAL)
+// 📦 LOTES FLEXIBLES 
 // =========================
         List<LotDto> lots = new ArrayList<>();
         String[] lines = cleanText.split("\n");
+        log.debug("Procesando líneas OCR: {}", lines.length);
 
         for (String line : lines) {
 
@@ -207,10 +217,11 @@ public class AlbaranParserService {
             if (lot.getLoteCodigo() != null) {
                 lots.add(lot);
             }
+            log.debug("Lote detectado: {}", lot.getLoteCodigo());
         }
 
         dto.setLots(lots);
-
+        log.info("Parseo completado: {} lotes detectados", lots.size());
         return dto;
     }
 }

@@ -8,6 +8,8 @@ import java.io.File;
 import org.springframework.stereotype.Service;
 import net.sourceforge.tess4j.ITesseract;
 import net.sourceforge.tess4j.Tesseract;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Servicio encargado de realizar reconocimiento óptico de caracteres (OCR)
@@ -25,7 +27,8 @@ import net.sourceforge.tess4j.Tesseract;
  */
 @Service
 public class OcrService {
-
+ private static final Logger log 
+         = LoggerFactory.getLogger(OcrService.class);
     /**
      * Extrae texto de una imagen utilizando Tesseract OCR.
      *
@@ -42,6 +45,7 @@ public class OcrService {
      */
 
     public String extraerTexto(File imageFile) {
+  log.info("Iniciando proceso OCR -> archivo={}", imageFile.getName());
 
         ITesseract tesseract = new Tesseract();
 

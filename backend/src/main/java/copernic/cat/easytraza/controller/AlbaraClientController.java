@@ -8,6 +8,8 @@ import copernic.cat.easytraza.enums.EstatAlbaraClient;
 import copernic.cat.easytraza.service.AlbaraClientService;
 import copernic.cat.easytraza.service.LiniaProduccioService;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +32,9 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "*")
 public class AlbaraClientController {
 
+    private static final Logger logger
+            = LoggerFactory.getLogger(AlbaraClientController.class);
+
     private final AlbaraClientService albaraService;
     private final LiniaProduccioService liniaService;
 
@@ -51,6 +56,7 @@ public class AlbaraClientController {
      */
     @GetMapping
     public ResponseEntity<List<AlbaraClient>> findAll() {
+        logger.info("Solicitud para obtener todos los albaranes de cliente");
         return ResponseEntity.ok(albaraService.findAll());
     }
 
@@ -62,6 +68,7 @@ public class AlbaraClientController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<AlbaraClient> findById(@PathVariable Long id) {
+        logger.info("Solicitud para obtener albarán con id {}", id);
         return ResponseEntity.ok(albaraService.findById(id));
     }
 
@@ -73,6 +80,7 @@ public class AlbaraClientController {
      */
     @PostMapping
     public ResponseEntity<AlbaraClient> create(@RequestBody AlbaraClientDTO dto) {
+        logger.info("Solicitud para crear un nuevo albarán de cliente");
         return ResponseEntity.ok(albaraService.create(dto));
     }
 
@@ -88,6 +96,7 @@ public class AlbaraClientController {
             @PathVariable Long id,
             @RequestBody AlbaraClientDTO dto
     ) {
+        logger.info("Albarán actualizado correctamente con id {}", id);
         return ResponseEntity.ok(albaraService.update(id, dto));
     }
 
@@ -99,6 +108,7 @@ public class AlbaraClientController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         albaraService.delete(id);
+        logger.info("Albarán eliminado correctamente con id {}", id);
         return ResponseEntity.noContent().build();
     }
 
@@ -110,6 +120,7 @@ public class AlbaraClientController {
      */
     @PutMapping("/{id}/entregar")
     public ResponseEntity<AlbaraClient> entregar(@PathVariable Long id) {
+        logger.info("Albarán entregado correctamente con id {}", id);
         return ResponseEntity.ok(albaraService.entregar(id));
     }
 
@@ -125,9 +136,23 @@ public class AlbaraClientController {
             @PathVariable Long id,
             @RequestParam EstatAlbaraClient estat
     ) {
+        logger.info(
+                "Solicitud para cambiar el estado del albarán {} a {}",
+                id,
+                estat);
         try {
+            logger.info(
+                    "Estado del albarán {} cambiado correctamente a {}",
+                    id,
+                    estat
+            );
             return ResponseEntity.ok(albaraService.cambiarEstat(id, estat));
         } catch (RuntimeException e) {
+            logger.error(
+                    "Error al cambiar el estado del albarán {}: {}",
+                    id,
+                    e.getMessage()
+            );
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
@@ -142,6 +167,8 @@ public class AlbaraClientController {
      */
     @GetMapping("/linies")
     public ResponseEntity<List<LiniaProduccio>> getAllLinies() {
+
+        logger.info("Solicitud para obtener todas las líneas de producción");
         return ResponseEntity.ok(liniaService.findAll());
     }
 
@@ -153,6 +180,7 @@ public class AlbaraClientController {
      */
     @GetMapping("/linies/{id}")
     public ResponseEntity<LiniaProduccio> getLiniaById(@PathVariable Long id) {
+        logger.info("Solicitud para obtener línea de producción con id {}", id);
         return ResponseEntity.ok(liniaService.findById(id));
     }
 
@@ -168,6 +196,9 @@ public class AlbaraClientController {
             @PathVariable Long albaraId,
             @RequestBody LiniaProduccioDTO dto
     ) {
+        logger.info(
+                "Línea de producción creada correctamente"
+        );
         return ResponseEntity.ok(liniaService.create(albaraId, dto));
     }
 
@@ -179,6 +210,10 @@ public class AlbaraClientController {
     @DeleteMapping("/linies/{id}")
     public ResponseEntity<Void> deleteLinia(@PathVariable Long id) {
         liniaService.delete(id);
+        logger.info(
+                "Línea de producción eliminada correctamente con id {}",
+                id
+        );
         return ResponseEntity.noContent().build();
     }
 
@@ -192,6 +227,10 @@ public class AlbaraClientController {
     public ResponseEntity<List<LiniaProduccio>> getLiniesByLot(
             @PathVariable Long lotId
     ) {
+        logger.info(
+                "Solicitud para obtener líneas de producción del lote {}",
+                lotId
+        );
         return ResponseEntity.ok(
                 liniaService.findByLot(lotId)
         );

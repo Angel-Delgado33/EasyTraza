@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import java.security.Key;
 import java.util.Date;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 
 /**
@@ -38,6 +40,8 @@ import org.springframework.beans.factory.annotation.Value;
  */
 @Service
 public class JwtService {
+       private static final Logger logger =
+            LoggerFactory.getLogger(JwtService.class);
 
     @Value("${jwt.secret}")
     private String secret;
@@ -59,6 +63,7 @@ public class JwtService {
      * @return token JWT firmado con expiración de 1 hora
      */
     public String generateToken(String email, String rol) {
+         logger.info("Generando token JWT para {}", email);
         return Jwts.builder()
                 .setSubject(email)
                 .addClaims(Map.of("rol", rol))
@@ -66,6 +71,7 @@ public class JwtService {
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1h
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
+        
     }
 
     /**
@@ -75,6 +81,7 @@ public class JwtService {
      * @return email del usuario
      */
     public String extractEmail(String token) {
+          logger.debug("Extrayendo email desde token JWT");
         return extractAllClaims(token).getSubject();
     }
 
@@ -85,6 +92,7 @@ public class JwtService {
      * @return rol almacenado en los claims
      */
     public String extractRol(String token) {
+          logger.debug("Extrayendo rol desde token JWT");
         return extractAllClaims(token).get("rol", String.class);
     }
 
@@ -109,6 +117,7 @@ public class JwtService {
      * @return true si el token está expirado, false en caso contrario
      */
     public boolean isTokenExpired(String token) {
+        logger.warn("Token JWT expirado");
         return extractAllClaims(token)
                 .getExpiration()
                 .before(new Date());

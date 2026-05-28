@@ -7,6 +7,8 @@ package copernic.cat.easytraza.controller;
 import copernic.cat.easytraza.dtos.ProductesMensualsDto;
 import copernic.cat.easytraza.service.StatsService;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,6 +30,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/stats")
 public class StatsController {
+    private static final Logger logger =
+            LoggerFactory.getLogger(StatsController.class);
 
     private final StatsService statsService;
 
@@ -47,6 +51,9 @@ public class StatsController {
             @RequestParam int year,
             @RequestParam int month
     ) {
+         logger.info(
+                "Estadísticas de productos mensuales obtenidas correctamente"
+        );
         return statsService.getProductesMensuals(year, month);
     }
 }

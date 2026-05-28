@@ -9,6 +9,8 @@ import copernic.cat.easytraza.service.ProveidorService;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,6 +40,9 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class ProveidorController {
 
+    private static final Logger logger
+            = LoggerFactory.getLogger(ProveidorController.class);
+
     private final ProveidorService service;
 
     public ProveidorController(ProveidorService service) {
@@ -51,6 +56,7 @@ public class ProveidorController {
      */
     @GetMapping
     public List<Proveidor> getAll() {
+        logger.info("Solicitud para obtener todos los proveedores");
         return service.getAll();
     }
 
@@ -62,6 +68,7 @@ public class ProveidorController {
      */
     @PostMapping
     public Proveidor create(@Valid @RequestBody Proveidor p) {
+        logger.info("Proveedor creado correctamente con id {}", p.getId());
         return service.save(p);
     }
 
@@ -72,7 +79,9 @@ public class ProveidorController {
      */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
+        logger.warn("Solicitud para eliminar proveedor con id {}", id);
         service.delete(id);
+        logger.info("Proveedor eliminado correctamente con id {}", id);
     }
 
     /**
@@ -84,7 +93,9 @@ public class ProveidorController {
      */
     @PutMapping("/{id}")
     public Proveidor update(@PathVariable Long id, @Valid @RequestBody Proveidor p) {
+        logger.info("Solicitud para actualizar proveedor con id {}", id);
         p.setId(id);
+        logger.info("Proveedor actualizado correctamente con id {}", id);
         return service.save(p);
     }
 }

@@ -3,6 +3,8 @@ package copernic.cat.easytraza.controller;
 import copernic.cat.easytraza.dtos.AlbaraProveidorDto;
 import copernic.cat.easytraza.service.AlbaraProveidorService;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/albaranes")
 public class AlbaraProveidorController {
+     private static final Logger logger =
+            LoggerFactory.getLogger(AlbaraProveidorController.class);
 
     @Autowired
     private AlbaraProveidorService albaraService;
@@ -30,7 +34,9 @@ public class AlbaraProveidorController {
      */
     @PostMapping
     public void crearAlbara(@RequestBody AlbaraProveidorDto dto) {
+         logger.info("Solicitud para crear un nuevo albarán de proveedor");
         albaraService.crearAlbara(dto);
+        logger.info("Albarán de proveedor creado correctamente");
     }
 
     /**
@@ -40,6 +46,7 @@ public class AlbaraProveidorController {
      */
     @GetMapping
     public List<?> listar() {
+         logger.info("Solicitud para obtener todos los albaranes de proveedor");
         return albaraService.findAll();
     }
 
@@ -51,6 +58,10 @@ public class AlbaraProveidorController {
      */
     @GetMapping("/{id}")
     public AlbaraProveidorDto getById(@PathVariable Long id) {
+         logger.info(
+                "Solicitud para obtener albarán de proveedor con id {}",
+                id
+        );
         return albaraService.findById(id);
     }
 
@@ -61,7 +72,15 @@ public class AlbaraProveidorController {
      */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
+        logger.warn(
+                "Solicitud para eliminar albarán de proveedor con id {}",
+                id
+        );
         albaraService.delete(id);
+         logger.info(
+                "Albarán de proveedor eliminado correctamente con id {}",
+                id
+        );
     }
 
     /**
@@ -72,6 +91,14 @@ public class AlbaraProveidorController {
      */
     @PutMapping("/{id}")
     public void update(@PathVariable Long id, @RequestBody AlbaraProveidorDto dto) {
+         logger.info(
+                "Solicitud para actualizar albarán de proveedor con id {}",
+                id
+        );
         albaraService.update(id, dto);
+         logger.info(
+                "Albarán de proveedor actualizado correctamente con id {}",
+                id
+        );
     }
 }

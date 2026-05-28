@@ -18,6 +18,8 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -50,7 +52,9 @@ import org.springframework.stereotype.Service;
 @Service
 @Transactional
 public class AlbaraClientService {
-
+    private static final Logger logger =
+            LoggerFactory.getLogger(AlbaraClientService.class);
+    
     private final AlbaraClientRepository repo;
     private final ClientRepository clientRepo;
     private final ProductoFinalRepository productoRepo;
@@ -93,7 +97,7 @@ public class AlbaraClientService {
      * relacionadas
      */
     public AlbaraClient create(AlbaraClientDTO dto) {
-
+ logger.info("Creando albarán de cliente");
         AlbaraClient albara = new AlbaraClient();
 
         albara.setClient(
@@ -116,6 +120,7 @@ public class AlbaraClientService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         if (dto.getLinies() == null || dto.getLinies().isEmpty()) {
+             logger.warn("Intento de crear albarán sin líneas");
             throw new RuntimeException("Debe tener líneas");
         }
 
@@ -132,7 +137,7 @@ public class AlbaraClientService {
 
             linia.setQuantitat(l.getQuantitat());
 
-            // 🔥 FIX REAL
+           
             Usuari usuari = (l.getUsuariId() != null)
                     ? usuariRepo.findById(l.getUsuariId())
                             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"))
@@ -148,7 +153,7 @@ public class AlbaraClientService {
         }
 
         albara.setLinies(lineas);
-
+ logger.info("Albarán de cliente creado correctamente");
         return repo.save(albara);
     }
 
@@ -164,11 +169,14 @@ public class AlbaraClientService {
      * @throws RuntimeException si el albarán no existe o ya está entregado
      */
     public AlbaraClient update(Long id, AlbaraClientDTO dto) {
+        
+        logger.info("Actualizando albarán de cliente id {}", id);
 
         AlbaraClient albara = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
 
         if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+             logger.warn("Intento de editar albarán ya entregado id {}", id);
             throw new RuntimeException("No se puede editar un albarán entregado");
         }
 
@@ -198,7 +206,7 @@ public class AlbaraClientService {
 
             linia.setQuantitat(l.getQuantitat());
 
-            // 🔥 FIX REAL
+            
             Usuari usuari = (l.getUsuariId() != null)
                     ? usuariRepo.findById(l.getUsuariId())
                             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"))
@@ -215,20 +223,20 @@ public class AlbaraClientService {
 
         albara.setLinies(lineas);
 
-        // 🔥 actualizar estado
+        // actualizar estado
         albara.setEstat(
                 dto.getEstat() != null
                 ? dto.getEstat()
                 : EstatAlbaraClient.PENDENT
         );
 
-// 🔥 fecha entrega
+//  fecha entrega
         if (albara.getEstat() == EstatAlbaraClient.LLIURAT
                 && albara.getDataEntrega() == null) {
 
             albara.setDataEntrega(LocalDateTime.now());
         }
-
+ logger.info("Albarán actualizado correctamente id {}", id);
         return repo.save(albara);
     }
 
@@ -238,6 +246,7 @@ public class AlbaraClientService {
      * @return lista de albaranes
      */
     public List<AlbaraClient> findAll() {
+         logger.info("Listado de albaranes de cliente solicitado");
         return repo.findAll();
     }
 
@@ -249,6 +258,7 @@ public class AlbaraClientService {
      * @throws RuntimeException si no existe
      */
     public AlbaraClient findById(Long id) {
+        logger.info("Consulta de albarán id {}", id);
         return repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
     }
@@ -260,13 +270,13 @@ public class AlbaraClientService {
      * @throws RuntimeException si el albarán está entregado
      */
     public void delete(Long id) {
-
+ logger.warn("Solicitud de eliminación de albarán id {}", id);
         AlbaraClient a = findById(id);
 
         if (a.getEstat() == EstatAlbaraClient.LLIURAT) {
             throw new RuntimeException("No se puede eliminar un albarán entregado");
         }
-
+  logger.info("Albarán eliminado correctamente id {}", id);
         repo.deleteById(id);
     }
 
@@ -277,6 +287,7 @@ public class AlbaraClientService {
      * @return albarán actualizado
      */
     public AlbaraClient entregar(Long id) {
+         logger.info("Marcando albarán como entregado id {}", id);
         AlbaraClient a = findById(id);
         a.setEstat(EstatAlbaraClient.LLIURAT);
         a.setDataEntrega(LocalDateTime.now());
@@ -291,12 +302,14 @@ public class AlbaraClientService {
      * @return albarán actualizado
      */
     public AlbaraClient cambiarEstat(Long id, EstatAlbaraClient estat) {
+          logger.info("Cambio de estado de albarán id {} a {}", id, estat);
 
         AlbaraClient albara = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No encontrado"));
 
         // 🚫 si ya está entregado no se puede tocar nada
         if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            logger.warn("Intento de cambiar estado de albarán ya entregado id {}", id);
             throw new RuntimeException("No se puede modificar un albarán entregado");
         }
 

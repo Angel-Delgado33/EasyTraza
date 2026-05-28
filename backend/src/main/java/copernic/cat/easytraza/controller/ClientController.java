@@ -10,6 +10,8 @@ import copernic.cat.easytraza.service.ClientService;
 import copernic.cat.easytraza.service.ProveidorService;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class ClientController {
 
+    private static final Logger logger
+            = LoggerFactory.getLogger(ClientController.class);
+
     private final ClientService service;
 
     public ClientController(ClientService service) {
@@ -50,6 +55,7 @@ public class ClientController {
      */
     @GetMapping
     public List<Client> getAll() {
+        logger.info("Solicitud para obtener todos los clientes");
         return service.getAll();
     }
 
@@ -61,6 +67,7 @@ public class ClientController {
      */
     @GetMapping("/{id}")
     public Client getById(@PathVariable Long id) {
+        logger.info("Solicitud para obtener cliente con id {}", id);
         return service.getById(id);
     }
 
@@ -72,6 +79,9 @@ public class ClientController {
      */
     @PostMapping
     public Client create(@Valid @RequestBody Client c) {
+        logger.info(
+                "Cliente creado correctamente"
+        );
         return service.save(c);
     }
 
@@ -84,7 +94,12 @@ public class ClientController {
      */
     @PutMapping("/{id}")
     public Client update(@PathVariable Long id, @Valid @RequestBody Client c) {
+        logger.info("Solicitud para actualizar cliente con id {}", id);
         c.setId(id);
+        logger.info(
+                "Cliente actualizado correctamente con id {}",
+                id
+        );
         return service.save(c);
     }
 
@@ -95,6 +110,11 @@ public class ClientController {
      */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
+        logger.warn("Solicitud para eliminar cliente con id {}", id);
         service.delete(id);
+        logger.info(
+                "Cliente eliminado correctamente con id {}",
+                id
+        );
     }
 }

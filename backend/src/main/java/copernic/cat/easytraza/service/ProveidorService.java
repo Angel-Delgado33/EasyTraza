@@ -8,6 +8,8 @@ import copernic.cat.easytraza.entities.Proveidor;
 import copernic.cat.easytraza.repository.ProveidorRepository;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,6 +28,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ProveidorService {
+    private static final Logger log 
+            = LoggerFactory.getLogger(ProveidorService.class);
+
 
     private final ProveidorRepository repo;
 
@@ -44,7 +49,9 @@ public class ProveidorService {
      * @return lista de {@link Proveidor}
      */
     public List<Proveidor> getAll() {
+           log.debug("Obteniendo todos los proveedores");
         return repo.findAll();
+        
     }
 
     /**
@@ -54,6 +61,7 @@ public class ProveidorService {
      * @return proveedor guardado
      */
     public Proveidor save(Proveidor p) {
+          log.info("Guardando proveedor -> nombre={}, id={}", p.getNombre(), p.getId());
         return repo.save(p);
     }
 
@@ -63,7 +71,9 @@ public class ProveidorService {
      * @param id identificador del proveedor
      */
     public void delete(Long id) {
+        log.warn("Eliminando proveedor -> id={}", id);
         repo.deleteById(id);
+        log.info("Proveedor eliminado -> id={}", id);
     }
 
     /**
@@ -74,6 +84,7 @@ public class ProveidorService {
      * @return {@link Optional} con coincidencia si existe
      */
     public Optional<Proveidor> findByNombre(String nombre) {
+         log.debug("Buscando proveedor por nombre -> {}", nombre);
         return repo.findByNombreIgnoreCaseContaining(nombre);
     }
 
@@ -88,6 +99,7 @@ public class ProveidorService {
      * @return {@link Optional} con el proveedor que mejor coincide
      */
     public Optional<Proveidor> findBestMatch(String nombreOCR) {
+         log.debug("Buscando mejor coincidencia OCR para proveedor -> {}", nombreOCR);
 
         String nOCR = normalizar(nombreOCR);
 

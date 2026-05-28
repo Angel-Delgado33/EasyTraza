@@ -20,6 +20,8 @@ import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.UUID;
 import java.time.LocalDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +59,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 @Service
 public class UsuariService {
 
+    private static final Logger log
+            = LoggerFactory.getLogger(UsuariService.class);
+
     @Autowired
     private UsuariRepository repo;
 
@@ -75,6 +80,7 @@ public class UsuariService {
      * @return lista de {@link UsuariAdminDto}
      */
     public List<UsuariAdminDto> getAll() {
+        log.info("Obteniendo todos los usuarios (admin DTO)");
         return repo.findAll()
                 .stream()
                 .map(u -> new UsuariAdminDto(
@@ -94,6 +100,7 @@ public class UsuariService {
      * @throws ResponseStatusException si el usuario no existe
      */
     public Usuari getById(Long id) {
+        log.info("Buscando usuario por ID: {}", id);
         return repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
@@ -115,7 +122,7 @@ public class UsuariService {
      * @throws ResponseStatusException si los datos no son válidos
      */
     public Usuari create(Usuari u) {
-
+        log.info("Creando usuario: {}", u.getEmail());
         if (u.getPassword() == null || u.getPassword().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
         }
@@ -129,7 +136,7 @@ public class UsuariService {
         }
 
         u.setPassword(passwordEncoder.encode(u.getPassword()));
-
+        log.info("Usuario creado con ID: {}", u.getId());
         return repo.save(u);
     }
 
@@ -144,6 +151,7 @@ public class UsuariService {
      * @return usuario actualizado
      */
     public Usuari update(Long id, UsuariUpdateDto dto) {
+        log.info("Actualizando usuario ID: {}", id);
 
         Usuari existing = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -160,7 +168,7 @@ public class UsuariService {
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             existing.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
-
+        log.info("Usuario actualizado ID: {}", id);
         return repo.save(existing);
     }
 
@@ -179,7 +187,7 @@ public class UsuariService {
      * @param currentEmail email del usuario autenticado
      */
     public void delete(Long id, String currentEmail) {
-
+        log.info("Eliminando usuario ID: {}", id);
         Usuari userToDelete = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
@@ -191,7 +199,7 @@ public class UsuariService {
         if (id == 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se puede eliminar el admin principal");
         }
-
+        log.info("Usuario eliminado ID: {}", id);
         repo.deleteById(id);
     }
 
@@ -202,6 +210,7 @@ public class UsuariService {
      * @return entidad {@link Usuari}
      */
     public Usuari getMyProfile(String email) {
+        log.info("Obteniendo perfil: {}", email);
         return repo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }
@@ -214,7 +223,7 @@ public class UsuariService {
      * @return usuario actualizado
      */
     public Usuari updateMyProfile(String currentEmail, PerfilUpdateDto dto) {
-
+        log.info("Actualizando perfil: {}", currentEmail);
         Usuari user = repo.findByEmail(currentEmail)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -225,7 +234,7 @@ public class UsuariService {
 
         user.setNombreCompleto(dto.getNombreCompleto());
         user.setEmail(dto.getEmail());
-
+        log.info("Perfil actualizado: {}", currentEmail);
         return repo.save(user);
     }
 
@@ -237,7 +246,7 @@ public class UsuariService {
      * @throws RuntimeException si la contraseña actual no es correcta
      */
     public void changePassword(String email, ChangePasswordDto dto) {
-
+        log.info("Cambio de contraseña: {}", email);
         Usuari user = repo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -246,7 +255,7 @@ public class UsuariService {
         }
 
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
-
+        log.info("Password cambiada: {}", email);
         repo.save(user);
     }
 
@@ -264,20 +273,20 @@ public class UsuariService {
      *
      * @param email email del usuario
      */
-
     @Transactional
     public void generateResetToken(String email) {
-
+        log.info("Generando reset token: {}", email);
         Usuari user = repo.findByEmail(email).orElse(null);
         if (user == null) {
+            log.warn("⚠️ Reset token solicitado para email inexistente: {}", email);
             return;
         }
 
-        // 🔥 BORRAR token existente de forma segura
+        //BORRAR token existente de forma segura
         tokenRepo.findByUserId(user.getId())
                 .ifPresent(tokenRepo::delete);
 
-        tokenRepo.flush(); // 🔥 fuerza sincronización con DB
+        tokenRepo.flush(); //fuerza sincronización con DB
 
         String token = UUID.randomUUID().toString();
 
@@ -304,6 +313,7 @@ public class UsuariService {
         );
 
         mailSender.send(message);
+        log.info("Email de reset enviado a: {}", email);
     }
 
     /**
@@ -316,7 +326,7 @@ public class UsuariService {
      * @throws RuntimeException si el token es inválido o expirado
      */
     public void resetPassword(ResetPasswordDto dto) {
-
+        log.info(" Reset password con token");
         PasswordResetToken token = tokenRepo.findByToken(dto.getToken())
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
 
@@ -331,5 +341,6 @@ public class UsuariService {
         repo.save(user);
 
         tokenRepo.delete(token);
+        log.info("Password reseteada correctamente para user ID: {}", user.getId());
     }
 }

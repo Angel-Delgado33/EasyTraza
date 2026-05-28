@@ -21,6 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
@@ -34,6 +36,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 @Service
 public class AlbaraProveidorService {
+
+    private static final Logger logger
+            = LoggerFactory.getLogger(AlbaraProveidorService.class);
 
     @Autowired
     private ProveidorRepository proveidorRepository;
@@ -56,7 +61,7 @@ public class AlbaraProveidorService {
      */
     @Transactional
     public void crearAlbara(AlbaraProveidorDto dto) {
-
+        logger.info("Creando albarán de proveedor {}", dto.getNumeroAlbara());
         AlbaraProveidor albara = new AlbaraProveidor();
 
         albara.setNumeroAlbara(dto.getNumeroAlbara());
@@ -91,7 +96,7 @@ public class AlbaraProveidorService {
         }
 
         albara.setLots(lots);
-
+        logger.info("Albarán de proveedor creado correctamente {}", dto.getNumeroAlbara());
         albaraRepo.save(albara);
     }
 
@@ -108,7 +113,7 @@ public class AlbaraProveidorService {
      */
     @Transactional
     public void update(Long id, AlbaraProveidorDto dto) {
-
+        logger.info("Actualizando albarán de proveedor id {}", id);
         AlbaraProveidor albara = albaraRepo.findById(id)
                 .orElseThrow();
 
@@ -156,11 +161,11 @@ public class AlbaraProveidorService {
             resultado.add(lot);
         }
 
-        // ❌ NO CLEAR
         albara.getLots().clear();
         albara.getLots().addAll(resultado);
 
         albaraRepo.save(albara);
+        logger.info("Albarán de proveedor actualizado correctamente id {}", id);
     }
 
     // ================= SAFE ENUM PARSER =================
@@ -183,6 +188,7 @@ public class AlbaraProveidorService {
      * @return lista de DTOs
      */
     public List<AlbaraProveidorDto> findAll() {
+        logger.info("Listado de albaranes de proveedor solicitado");
         return albaraRepo.findAll()
                 .stream()
                 .map(this::toDto)
@@ -196,6 +202,7 @@ public class AlbaraProveidorService {
      * @return DTO del albarán
      */
     public AlbaraProveidorDto findById(Long id) {
+        logger.info("Consulta de albarán proveedor id {}", id);
         AlbaraProveidor albara = albaraRepo.findById(id)
                 .orElseThrow();
 
@@ -247,7 +254,9 @@ public class AlbaraProveidorService {
      */
     @Transactional
     public void delete(Long id) {
+        logger.warn("Eliminación de albarán proveedor id {}", id);
         albaraRepo.deleteById(id);
+        logger.info("Albarán proveedor eliminado id {}", id);
     }
 
     /**
@@ -260,7 +269,7 @@ public class AlbaraProveidorService {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
-
+        logger.debug("Obteniendo usuario actual {}", email);
         return usuariRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }

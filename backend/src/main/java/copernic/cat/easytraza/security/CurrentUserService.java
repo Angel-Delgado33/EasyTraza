@@ -6,6 +6,8 @@ package copernic.cat.easytraza.security;
 
 import copernic.cat.easytraza.entities.Usuari;
 import copernic.cat.easytraza.repository.UsuariRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +20,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CurrentUserService {
+      private static final Logger logger =
+            LoggerFactory.getLogger(CurrentUserService.class);
 
     private final UsuariRepository repo;
 
@@ -37,7 +41,7 @@ public class CurrentUserService {
                 .getContext()
                 .getAuthentication()
                 .getName();
-
+ logger.info("Obteniendo usuario actual autenticado: {}", email);
         return repo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }

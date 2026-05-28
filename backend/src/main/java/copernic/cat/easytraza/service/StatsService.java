@@ -7,6 +7,8 @@ package copernic.cat.easytraza.service;
 import copernic.cat.easytraza.dtos.ProductesMensualsDto;
 import copernic.cat.easytraza.repository.StatsRepository;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,6 +25,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class StatsService {
+     private static final Logger log 
+             = LoggerFactory.getLogger(StatsService.class);
 
     private final StatsRepository statsRepository;
 
@@ -32,6 +36,7 @@ public class StatsService {
      * @param statsRepository repositorio encargado de consultas estadísticas
      */
     public StatsService(StatsRepository statsRepository) {
+        
         this.statsRepository = statsRepository;
     }
 
@@ -47,6 +52,8 @@ public class StatsService {
      * agrupados
      */
     public List<ProductesMensualsDto> getProductesMensuals(int year, int month) {
+           log.info("Consulta estadísticas productos mensuales iniciada. year={}, month={}", year, month);
+
         return statsRepository.getProductesMensuals(year, month);
     }
 }

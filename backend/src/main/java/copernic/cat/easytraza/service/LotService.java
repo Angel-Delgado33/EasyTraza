@@ -11,6 +11,8 @@ import copernic.cat.easytraza.repository.LotRepository;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -34,6 +36,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class LotService {
+ private static final Logger log 
+         = LoggerFactory.getLogger(LotService.class);
 
     @Autowired
     private LotRepository lotRepository;
@@ -61,7 +65,8 @@ public class LotService {
      */
     @Transactional
     public CambioEstadoResponse cambiarEstado(Long lotId, EstatLot nouEstat, boolean forzarCierre) {
-
+log.info("Cambio de estado solicitado -> lotId={}, nuevoEstado={}, forzarCierre={}",
+                lotId, nouEstat, forzarCierre);
         Lot lot = lotRepository.findById(lotId)
                 .orElseThrow(() -> new RuntimeException("Lote no encontrado"));
 
@@ -92,6 +97,7 @@ public class LotService {
                     if (!l.getLoteId().equals(lotId)) {
                         l.setEstat(EstatLot.ACABADO);
                         lotRepository.save(l);
+                         log.debug("Lote cerrado automáticamente -> id={}", l.getLoteId());
                     }
                 }
             }
@@ -100,7 +106,8 @@ public class LotService {
         // 🟢 actualizar lote actual
         lot.setEstat(nouEstat);
         lotRepository.save(lot);
-
+log.info("Estado actualizado correctamente -> lotId={}, estado={}",
+                lotId, nouEstat);
         return new CambioEstadoResponse(false, "OK");
     }
 
@@ -155,6 +162,7 @@ public class LotService {
      * @return lista de {@link LotListDto}
      */
     public List<LotListDto> findAll() {
+         log.debug("Obteniendo todos los lotes");
         return lotRepository.findAll()
                 .stream()
                 .map(this::toListDto)
@@ -168,6 +176,8 @@ public class LotService {
      * @return lista de DTOs de lotes asociados
      */
     public List<LotListDto> findByLinia(Long liniaId) {
+           log.debug("Buscando lotes por liniaId={}", liniaId);
+
 
         return lotRepository.findAll()
                 .stream()

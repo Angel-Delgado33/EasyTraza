@@ -8,6 +8,8 @@ import copernic.cat.easytraza.entities.MateriaPrima;
 import copernic.cat.easytraza.repository.MateriaPrimaRepository;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,6 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class MateriaPrimaService {
+    
+     private static final Logger log 
+             = LoggerFactory.getLogger(MateriaPrimaService.class);
 
     private final MateriaPrimaRepository repo;
 
@@ -50,6 +55,7 @@ public class MateriaPrimaService {
      * @return lista de {@link MateriaPrima}
      */
     public List<MateriaPrima> getAll() {
+        log.debug("Obteniendo todas las materias primas");
         return repo.findAll();
     }
 
@@ -68,6 +74,7 @@ public class MateriaPrimaService {
      * @throws ResponseStatusException si el nombre es inválido o duplicado
      */
     public MateriaPrima save(MateriaPrima m) {
+          log.info("Guardando materia prima -> nombre={}, id={}", m.getNombre(), m.getId());
 
         if (m.getNombre() == null || m.getNombre().isBlank()) {
             throw new ResponseStatusException(
@@ -87,7 +94,7 @@ public class MateriaPrimaService {
 
             }
         }
-
+ log.info("Materia prima guardada correctamente -> id={}", m.getId());
         return repo.save(m);
     }
 
@@ -97,7 +104,9 @@ public class MateriaPrimaService {
      * @param id identificador de la materia prima
      */
     public void delete(Long id) {
+          log.warn("Eliminando materia prima -> id={}", id);
         repo.deleteById(id);
+        log.info("Materia prima eliminada -> id={}", id);
     }
 
     /**
@@ -108,6 +117,8 @@ public class MateriaPrimaService {
      * @return {@link Optional} con coincidencia si existe
      */
     public Optional<MateriaPrima> findByNombre(String nombre) {
+           log.debug("Buscando materia prima por nombre -> {}", nombre);
+
         return repo.findByNombreIgnoreCaseContaining(nombre);
     }
 
@@ -142,7 +153,7 @@ public class MateriaPrimaService {
      * @return {@link Optional} con la mejor coincidencia encontrada
      */
     public Optional<MateriaPrima> findBestMatch(String nombreOCR) {
-
+log.debug("Buscando mejor coincidencia OCR -> {}", nombreOCR);
         String normalizadoOCR = normalizar(nombreOCR);
 
         return repo.findAll().stream()

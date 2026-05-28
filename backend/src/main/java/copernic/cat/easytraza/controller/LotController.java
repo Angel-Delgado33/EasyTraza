@@ -12,6 +12,8 @@ import copernic.cat.easytraza.repository.LotRepository;
 import copernic.cat.easytraza.service.LiniaProduccioService;
 import copernic.cat.easytraza.service.LotService;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,10 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Controlador REST encargado de la gestión de lotes.
  *
- * <p>Permite consultar listados de lotes, filtrar por línea de producción
- * y cambiar el estado de los lotes.</p>
+ * <p>
+ * Permite consultar listados de lotes, filtrar por línea de producción y
+ * cambiar el estado de los lotes.</p>
  *
- * <p>Expone endpoints bajo la ruta base: <code>/api/lots</code></p>
+ * <p>
+ * Expone endpoints bajo la ruta base: <code>/api/lots</code></p>
  *
  * @author angel
  */
@@ -35,11 +39,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/lots")
 public class LotController {
 
+    private static final Logger logger
+            = LoggerFactory.getLogger(LotController.class);
+
     @Autowired
     private LotService lotService;
 
     @Autowired
     private LiniaProduccioService liniaService;
+
     /**
      * Obtiene el listado de todos los lotes.
      *
@@ -47,10 +55,11 @@ public class LotController {
      */
     @GetMapping
     public List<LotListDto> listarLots() {
+        logger.info("Solicitud para obtener todos los lotes");
         return lotService.findAll();
     }
 
-      /**
+    /**
      * Cambia el estado de un lote.
      *
      * @param id identificador del lote
@@ -64,10 +73,12 @@ public class LotController {
             @RequestParam EstatLot estat,
             @RequestParam(defaultValue = "false") boolean forzar) {
 
+        logger.info("Estado del lote {} cambiado correctamente", id);
         return ResponseEntity.ok(
                 lotService.cambiarEstado(id, estat, forzar)
         );
     }
+
     /**
      * Obtiene los lotes asociados a una línea de producción.
      *
@@ -78,7 +89,10 @@ public class LotController {
     public ResponseEntity<List<LotListDto>> getByLinia(
             @PathVariable Long liniaId
     ) {
-
+        logger.info(
+                "Solicitud para obtener lotes de la línea {}",
+                liniaId
+        );
         return ResponseEntity.ok(
                 lotService.findByLinia(liniaId)
         );

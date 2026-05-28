@@ -11,6 +11,8 @@ import copernic.cat.easytraza.service.MateriaPrimaService;
 import copernic.cat.easytraza.service.OcrService;
 import copernic.cat.easytraza.service.ProveidorService;
 import java.io.File;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,6 +44,9 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/ocr")
 public class OcrController {
+
+    private static final Logger logger
+            = LoggerFactory.getLogger(OcrController.class);
 
     @Autowired
     private OcrService ocrService;
@@ -77,26 +82,37 @@ public class OcrController {
     @PostMapping("/albaran/parse")
     public AlbaraProveidorDto parseAlbaran(@RequestParam("file") MultipartFile file) throws Exception {
 
+        logger.info("Solicitud OCR recibida para procesar albarán");
+
         File temp = File.createTempFile("ocr-", ".png");
+        logger.debug("Archivo temporal creado: {}", temp.getAbsolutePath());
         file.transferTo(temp);
+        logger.info("Imagen transferida correctamente al archivo temporal");
 
         String text = ocrService.extraerTexto(temp);
-
+        logger.info("Texto extraído correctamente mediante OCR");
         AlbaraProveidorDto dto = albaranParserService.parse(text);
+        logger.info("Texto parseado a DTO de albarán de proveedor");
 
         // PROVEEDOR
         if (dto.getProveidorNom() != null) {
+            logger.info("Intentando resolver proveedor: {}", dto.getProveidorNom());
             proveidorService.findBestMatch(dto.getProveidorNom())
                     .ifPresent(p -> {
                         dto.setProveidorId(p.getId());
                         dto.setProveidorNom(p.getNombre());
                     });
+            logger.info("Proveedor procesado correctamente");
         }
 
         // MATERIAS PRIMAS
         for (LotDto lot : dto.getLots()) {
 
             if (lot.getMateriaPrimaNombre() != null) {
+                logger.debug(
+                        "Buscando materia prima para lote: {}",
+                        lot.getMateriaPrimaNombre()
+                );
 
                 materiaPrimaService.findBestMatch(lot.getMateriaPrimaNombre())
                         .ifPresent(m -> {
@@ -105,6 +121,7 @@ public class OcrController {
                         });
             }
         }
+        logger.info("Procesamiento OCR finalizado correctamente");
 
         return dto;
     }

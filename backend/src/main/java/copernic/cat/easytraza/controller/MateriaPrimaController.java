@@ -7,6 +7,8 @@ package copernic.cat.easytraza.controller;
 import copernic.cat.easytraza.entities.MateriaPrima;
 import copernic.cat.easytraza.service.MateriaPrimaService;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +36,9 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class MateriaPrimaController {
 
+    private static final Logger logger
+            = LoggerFactory.getLogger(MateriaPrimaController.class);
+
     private final MateriaPrimaService service;
 
     public MateriaPrimaController(MateriaPrimaService service) {
@@ -47,6 +52,7 @@ public class MateriaPrimaController {
      */
     @GetMapping
     public List<MateriaPrima> getAll() {
+        logger.info("Solicitud para obtener todas las materias primas");
         return service.getAll();
     }
 
@@ -58,6 +64,7 @@ public class MateriaPrimaController {
      */
     @PostMapping
     public MateriaPrima create(@RequestBody MateriaPrima m) {
+        logger.info("Materia prima creada correctamente con id {}", m.getId());
         return service.save(m);
     }
 
@@ -68,7 +75,9 @@ public class MateriaPrimaController {
      */
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
+        logger.warn("Solicitud para eliminar materia prima con id {}", id);
         service.delete(id);
+        logger.info("Materia prima eliminada correctamente con id {}", id);
     }
 
     /**
@@ -78,10 +87,11 @@ public class MateriaPrimaController {
      * @param mp datos actualizados de la materia prima
      * @return materia prima actualizada
      */
-
     @PutMapping("/{id}")
     public MateriaPrima update(@PathVariable Long id, @RequestBody MateriaPrima mp) {
+        logger.info("Solicitud para actualizar materia prima con id {}", id);
         mp.setId(id);
+        logger.info("Materia prima actualizada correctamente con id {}", id);
         return service.save(mp);
     }
 }

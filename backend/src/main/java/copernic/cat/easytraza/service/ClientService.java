@@ -8,6 +8,8 @@ import copernic.cat.easytraza.entities.Client;
 import copernic.cat.easytraza.repository.ClientRepository;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,6 +28,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ClientService {
+     private static final Logger log 
+             = LoggerFactory.getLogger(ClientService.class);
 
     private final ClientRepository repo;
 
@@ -44,6 +48,7 @@ public class ClientService {
      * @return lista de {@link Client}
      */
     public List<Client> getAll() {
+        log.info("Obteniendo todos los clientes");
         return repo.findAll();
     }
 
@@ -55,6 +60,7 @@ public class ClientService {
      * @throws RuntimeException si no existe un cliente con el ID indicado
      */
     public Client getById(Long id) {
+         log.info("Buscando cliente por ID: {}", id);
         return repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
     }
@@ -66,6 +72,7 @@ public class ClientService {
      * @return cliente persistido
      */
     public Client save(Client c) {
+         log.debug("Cliente guardado correctamente con ID: {}", c.getId());
         return repo.save(c);
     }
 
@@ -75,7 +82,9 @@ public class ClientService {
      * @param id identificador del cliente a eliminar
      */
     public void delete(Long id) {
+         log.info("Eliminando cliente ID: {}", id);
         repo.deleteById(id);
+         log.debug("Cliente eliminado correctamente ID: {}", id);
     }
 
     /**
@@ -87,6 +96,7 @@ public class ClientService {
      */
 
     public Optional<Client> findByNombre(String nombre) {
+         log.info("Buscando cliente por nombre: {}", nombre);
         return repo.findByNombreIgnoreCaseContaining(nombre);
     }
 
@@ -101,6 +111,7 @@ public class ClientService {
      * @return {@link Optional} con el cliente que mejor coincide
      */
     public Optional<Client> findBestMatch(String nombreOCR) {
+        log.info("Buscando mejor coincidencia de cliente desde OCR: {}", nombreOCR);
 
         String nOCR = normalizar(nombreOCR);
 

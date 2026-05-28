@@ -18,6 +18,8 @@ import copernic.cat.easytraza.repository.UsuariRepository;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -46,7 +48,9 @@ import org.springframework.stereotype.Service;
 @Service
 @Transactional
 public class LiniaProduccioService {
-
+ private static final Logger log 
+         = LoggerFactory.getLogger(LiniaProduccioService.class);
+ 
     private final LiniaProduccioRepository liniaRepo;
     private final AlbaraClientRepository albaraRepo;
     private final ProductoFinalRepository productoRepo;
@@ -85,6 +89,7 @@ public class LiniaProduccioService {
      * @return lista de {@link LiniaProduccio}
      */
     public List<LiniaProduccio> findAll() {
+          log.info("Obteniendo todas las líneas de producción");
         return liniaRepo.findAll();
     }
 
@@ -99,6 +104,7 @@ public class LiniaProduccioService {
      * @throws RuntimeException si no existe la línea
      */
     public LiniaProduccio findById(Long id) {
+          log.info("Buscando línea de producción ID: {}", id);
         return liniaRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Línia no trobada"));
     }
@@ -131,7 +137,7 @@ public class LiniaProduccioService {
      */
     @Transactional
     public LiniaProduccio create(Long albaraId, LiniaProduccioDTO dto) {
-
+ log.info("Creando línea de producción para albarán ID: {}", albaraId);
         AlbaraClient albara = albaraRepo.findById(albaraId)
                 .orElseThrow(() -> new RuntimeException("Albarà no trobat"));
 
@@ -177,7 +183,7 @@ public class LiniaProduccioService {
         linia.setLots(lots);
 
         albara.addLinia(linia);
-
+ log.info("Línea creada correctamente para albarán ID: {}", albaraId);
         return liniaRepo.save(linia);
     }
 
@@ -198,7 +204,7 @@ public class LiniaProduccioService {
      * @throws RuntimeException si la línea no existe o las validaciones fallan
      */
     public LiniaProduccio update(Long id, Long productoId, Long usuariId, int quantitat) {
-
+ log.info("Actualizando línea ID: {}", id);
         LiniaProduccio existing = findById(id);
 
         if (existing.getAlbaraClient().getEstat() == EstatAlbaraClient.LLIURAT) {
@@ -220,7 +226,7 @@ public class LiniaProduccioService {
                 usuariRepo.findById(usuariId)
                         .orElseThrow(() -> new RuntimeException("Usuari no trobat"))
         );
-
+ log.info("Línea actualizada correctamente ID: {}", id);
         return liniaRepo.save(existing);
     }
 
@@ -237,7 +243,7 @@ public class LiniaProduccioService {
      * @throws RuntimeException si la línea no existe o está bloqueada
      */
     public void delete(Long id) {
-
+   log.info("Eliminando línea ID: {}", id);
         LiniaProduccio linia = findById(id);
 
         AlbaraClient albara = linia.getAlbaraClient();
@@ -249,6 +255,7 @@ public class LiniaProduccioService {
         }
 
         liniaRepo.delete(linia);
+         log.info("Línea eliminada correctamente ID: {}", id);
     }
 
     /**
@@ -259,6 +266,7 @@ public class LiniaProduccioService {
      * @throws RuntimeException si no hay lotes abiertos
      */
     public LiniaProduccio asignarLotsAbiertos(LiniaProduccio linia) {
+         log.info("Asignando lotes abiertos a línea");
 
         List<Lot> lots = lotRepo.findByEstat(EstatLot.ABIERTO);
 
@@ -267,7 +275,7 @@ public class LiniaProduccioService {
         }
 
         linia.setLots(new ArrayList<>(lots));
-
+ log.debug("Se asignaron {} lotes a la línea", lots.size());
         for (Lot lot : lots) {
             lot.getLinies().add(linia);
         }
@@ -282,6 +290,7 @@ public class LiniaProduccioService {
      * @return lista de líneas de producción asociadas al lote
      */
     public List<LiniaProduccio> findByLot(Long lotId) {
+          log.info("Buscando líneas por lote ID: {}", lotId);
 
         return findAll()
                 .stream()
