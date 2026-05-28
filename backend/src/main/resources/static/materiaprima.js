@@ -4,6 +4,11 @@ let materiasOriginal = [];
 let editingId = null;
 let deleteTargetId = null;
 
+const user = JSON.parse(localStorage.getItem("usuario") || "null");
+
+if (!user || (user.rol || "").toUpperCase() !== "ADMIN") {
+  window.location.href = "/sinpermiso.html";
+}
 /* =========================
    TOASTS
 ========================= */

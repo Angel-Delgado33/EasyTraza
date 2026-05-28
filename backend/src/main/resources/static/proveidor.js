@@ -5,6 +5,11 @@ let editingId = null;
 let deleteTargetId = null;
 let isViewMode = false;
 
+const user = JSON.parse(localStorage.getItem("usuario"));
+
+if (!user || user.rol !== "ADMIN") {
+  window.location.href = "/sinpermiso.html";
+}
 /* ================= TOASTS ================= */
 function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");

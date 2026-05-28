@@ -9,9 +9,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cat.copernic.easytrazaandroid2.R
 import cat.copernic.easytrazaandroid2.app.lot.presentation.viewmodel.LotViewModel
 import java.util.Calendar
 
@@ -46,7 +48,7 @@ fun LotScreen(viewModel: LotViewModel) {
         Spacer(Modifier.height(40.dp))
 
         Text(
-            text = "LOTES",
+            text = stringResource(R.string.lotes),
             color = Gold,
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold
@@ -65,9 +67,9 @@ fun LotScreen(viewModel: LotViewModel) {
         ) {
             Text(
                 if (showFilters)
-                    "OCULTAR FILTROS"
+                    stringResource(R.string.ocultar_filtros)
                 else
-                    "MOSTRAR FILTROS"
+                    stringResource(R.string.mostrar_filtros)
             )
         }
 
@@ -87,7 +89,7 @@ fun LotScreen(viewModel: LotViewModel) {
                 OutlinedTextField(
                     value = state.searchText,
                     onValueChange = viewModel::updateSearch,
-                    label = { Text("Código lote") },
+                    label = { Text(stringResource(R.string.c_digo_lote)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
@@ -124,7 +126,7 @@ fun LotScreen(viewModel: LotViewModel) {
                             materiaExpanded =
                                 it.isNotBlank() && materias.isNotEmpty()
                         },
-                        label = { Text("Materia prima") },
+                        label = { Text(stringResource(R.string.materia_prima2)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
@@ -198,7 +200,7 @@ fun LotScreen(viewModel: LotViewModel) {
                     Text(
                         text =
                             if (state.selectedFechaEntrada.isBlank())
-                                "Fecha albarán"
+                                stringResource(R.string.fecha_albar_n)
                             else
                                 state.selectedFechaEntrada,
                         color =
@@ -222,7 +224,7 @@ fun LotScreen(viewModel: LotViewModel) {
                         contentColor = Bg
                     )
                 ) {
-                    Text("LIMPIAR FILTROS")
+                    Text(stringResource(R.string.limpiar_filtros))
                 }
             }
         }
@@ -292,7 +294,7 @@ fun LotScreen(viewModel: LotViewModel) {
                         contentColor = Bg
                     )
                 ) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             },
 
@@ -307,7 +309,7 @@ fun LotScreen(viewModel: LotViewModel) {
                         contentColor = Gold
                     )
                 ) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.cancelar))
                 }
             }
         ) {
@@ -338,14 +340,14 @@ fun LotScreen(viewModel: LotViewModel) {
 
             title = {
                 Text(
-                    "Conflicto de lote",
+                    stringResource(R.string.conflicto_de_lote),
                     color = Gold
                 )
             },
 
             text = {
                 Text(
-                    "Ya existe un lote abierto",
+                    stringResource(R.string.ya_existe_un_lote_abierto),
                     color = White
                 )
             },
@@ -358,7 +360,7 @@ fun LotScreen(viewModel: LotViewModel) {
                         contentColor = Bg
                     )
                 ) {
-                    Text("Continuar")
+                    Text(stringResource(R.string.continuar))
                 }
             },
 
@@ -370,7 +372,7 @@ fun LotScreen(viewModel: LotViewModel) {
                         contentColor = Gold
                     )
                 ) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.cancelar2))
                 }
             }
         )

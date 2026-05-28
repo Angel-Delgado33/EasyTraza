@@ -25,7 +25,19 @@ import cat.copernic.easytrazaandroid2.app.data.remote.SessionManager
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-
+/**
+ * Proveedor central de dependencias de la aplicación.
+ *
+ * Esta clase actúa como un contenedor manual de inyección de dependencias,
+ * encargándose de crear y proporcionar instancias de APIs y repositorios
+ * utilizados en toda la aplicación.
+ *
+ * Gestiona la configuración del cliente Retrofit en base a la IP almacenada
+ * en preferencias y centraliza la creación de todas las capas de datos.
+ *
+ * Permite desacoplar la creación de dependencias de las capas superiores
+ * (ViewModels / UseCases), facilitando el mantenimiento y escalabilidad.
+ */
 class RepositoryProvider(
     private val ipPreferences: IpPreferences
 ) {
