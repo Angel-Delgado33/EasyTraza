@@ -12,6 +12,20 @@ import cat.copernic.easytrazaandroid2.app.settings.data.SetIpUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+/**
+ * ViewModel encargado de gestionar el flujo de autenticación de la aplicación.
+ *
+ * Se encarga de:
+ * - Gestionar el estado de la pantalla de login
+ * - Cargar la lista de usuarios desde el backend
+ * - Ejecutar el proceso de inicio de sesión
+ * - Gestionar la configuración de la IP del servidor
+ * - Coordinar la actualización dinámica de datos cuando cambia la IP
+ * - Almacenar el token de sesión tras un login exitoso
+ *
+ * Actúa como puente entre la UI y la capa de dominio, orquestando use cases
+ * y gestionando el estado reactivo de la pantalla.
+ */
 
 class LoginViewModel(
     private val repoProvider: RepositoryProvider,

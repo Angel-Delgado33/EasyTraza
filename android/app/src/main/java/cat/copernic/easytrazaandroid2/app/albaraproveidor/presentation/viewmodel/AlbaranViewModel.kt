@@ -17,6 +17,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
+/**
+ * ViewModel principal del flujo de gestión de albaranes de proveedor.
+ *
+ * Se encarga de:
+ * - Gestionar el estado de la pantalla de recepción de albaranes
+ * - Coordinar la carga de datos (proveedores y materias primas)
+ * - Procesar imágenes mediante OCR
+ * - Gestionar la creación de albaranes
+ * - Controlar la validación de datos introducidos por el usuario
+ *
+ * Actúa como puente entre la UI y la capa de dominio (UseCases),
+ * manteniendo la lógica de presentación separada de la lógica de negocio.
+ */
 class AlbaranViewModel(
     private val parseUseCase: ParseAlbaranUseCase,
     private val createUseCase: CreateAlbaranUseCase,
