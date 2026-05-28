@@ -134,6 +134,12 @@ public class SecurityConfig {
                         "/favicon.ico",
                         "/images/**"
                 ).permitAll()
+                         // 🔒 ADMIN PANEL USERS
+        .requestMatchers(HttpMethod.GET, "/api/usuaris").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.GET, "/api/usuaris/*").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.POST, "/api/usuaris").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.PUT, "/api/usuaris/*").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.DELETE, "/api/usuaris/*").hasRole("ADMIN")
                 // 🔥 API PROTEGIDA
                 .requestMatchers("/api/**").authenticated()
                 // 🔥 fallback final

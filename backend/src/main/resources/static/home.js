@@ -17,7 +17,11 @@ function headers() {
     "Authorization": "Bearer " + getToken()
   };
 }
+const user = JSON.parse(localStorage.getItem("user"));
 
+if (!user || user.rol !== "ADMIN") {
+  window.location.href = "/sinpermiso.html";
+}
 /* =========================
    TOASTS
 ========================= */
