@@ -103,10 +103,12 @@ function filterUsers() {
    MODAL USER
 ========================= */
 function openModal() {
+
   document.getElementById("modal").style.display = "flex";
 }
 
 function closeModal() {
+
   document.getElementById("modal").style.display = "none";
 
   document.getElementById("nombre").value = "";
@@ -117,6 +119,10 @@ function closeModal() {
   document.getElementById("modalTitle").textContent = "Nuevo usuario";
   document.getElementById("btnSave").textContent = "Guardar";
 
+  // RESET BLOQUEOS
+  document.getElementById("password").disabled = false;
+  document.getElementById("rol").disabled = false;
+
   editingId = null;
 }
 
@@ -124,19 +130,29 @@ function closeModal() {
    EDIT
 ========================= */
 function editUser(id) {
+
   const u = users.find(x => x.id === id);
+
   if (!u) return;
+
+  openModal();
 
   document.getElementById("nombre").value = u.nombreCompleto;
   document.getElementById("email").value = u.email;
   document.getElementById("rol").value = u.rol;
+
   document.getElementById("password").value = "";
+
+  // BLOQUEAR PASSWORD EN EDICIÓN
+  document.getElementById("password").disabled = true;
+
+  // BLOQUEAR ROL SI ES EL ADMIN PRINCIPAL
+  document.getElementById("rol").disabled = (id === 1);
 
   document.getElementById("modalTitle").textContent = "Editar usuario";
   document.getElementById("btnSave").textContent = "Actualizar";
 
   editingId = id;
-  openModal();
 }
 
 /* =========================
@@ -157,9 +173,10 @@ async function saveUser() {
     return;
   }
 
-  if (passwordValue.trim()) {
-    user.password = passwordValue;
-  }
+  // SOLO permitir password al crear
+if (!editingId && passwordValue.trim()) {
+  user.password = passwordValue;
+}
 
   const url = editingId ? `${API}/${editingId}` : API;
   const method = editingId ? "PUT" : "POST";
