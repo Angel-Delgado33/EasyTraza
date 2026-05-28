@@ -11,8 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * DTO que representa un albarán de proveedor.
  *
- * @author angel
+ * <p>
+ * Se utiliza para transferir la información de un albarán de proveedor entre el
+ * backend y las capas externas (API REST / frontend).</p>
+ *
+ * <p>
+ * Incluye datos del proveedor, fecha de entrada, número de albarán, lotes
+ * asociados y usuario creador.</p>
  */
 public class AlbaraProveidorDto {
 
@@ -97,6 +104,5 @@ public class AlbaraProveidorDto {
     public void setProveidorNom(String proveidorNom) {
         this.proveidorNom = proveidorNom;
     }
-    
 
 }

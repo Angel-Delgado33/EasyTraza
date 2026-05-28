@@ -23,8 +23,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Entidad que representa una línea de producción.
  *
- * @author angel
+ * <p>
+ * Una línea de producción define una cantidad de producto final fabricado por
+ * un usuario, asociada opcionalmente a un albarán de cliente y a varios
+ * lotes.</p>
+ *
+ * <p>
+ * Gestiona la relación entre producto final, usuario, albarán y lotes
+ * utilizados.</p>
  */
 @Entity
 public class LiniaProduccio {
@@ -70,7 +78,6 @@ public class LiniaProduccio {
 
         return albaraClient.getId();
     }
-
 
     public Long getId() {
         return id;

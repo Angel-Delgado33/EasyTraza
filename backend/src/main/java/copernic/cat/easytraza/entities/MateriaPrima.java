@@ -11,8 +11,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 /**
+ * Entidad que representa una materia prima.
  *
- * @author angel
+ * <p>
+ * Una materia prima es un recurso básico utilizado en la producción de
+ * productos finales dentro del sistema.</p>
+ *
+ * <p>
+ * Incluye información básica como nombre y descripción.</p>
  */
 @Entity
 public class MateriaPrima {
@@ -20,14 +26,15 @@ public class MateriaPrima {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     @Column(unique = true)
     private String nombre;
 
     @Column(length = 255)
     private String descripcion;
 
-    public MateriaPrima() {}
+    public MateriaPrima() {
+    }
 
     public MateriaPrima(String nombre, String descripcion) {
         this.nombre = nombre;

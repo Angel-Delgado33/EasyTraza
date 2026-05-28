@@ -5,8 +5,11 @@
 package copernic.cat.easytraza.enums;
 
 /**
+ * Estados posibles de un lote.
  *
- * @author angel
+ * <p>
+ * Define el ciclo de vida de un lote dentro del sistema, desde su creación
+ * hasta su consumo o finalización.</p>
  */
 public enum EstatLot {
     ABIERTO,

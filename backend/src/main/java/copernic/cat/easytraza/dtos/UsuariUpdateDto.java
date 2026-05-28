@@ -9,8 +9,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * DTO utilizado para la actualización de usuarios.
  *
- * @author angel
+ * <p>Permite modificar los datos principales de un usuario existente,
+ * incluyendo nombre, email, contraseña (opcional) y rol.</p>
  */
 public class UsuariUpdateDto {
 

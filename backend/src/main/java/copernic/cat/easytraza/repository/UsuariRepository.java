@@ -9,9 +9,18 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
+ * Repositorio JPA para la entidad {@link Usuari}.
  *
- * @author angel
+ * <p>
+ * Permite realizar operaciones CRUD y búsquedas sobre usuarios del sistema.</p>
  */
 public interface UsuariRepository extends JpaRepository<Usuari, Long> {
+
+    /**
+     * Busca un usuario por su correo electrónico.
+     *
+     * @param email correo electrónico del usuario
+     * @return usuario encontrado si existe
+     */
     Optional<Usuari> findByEmail(String email);
 }

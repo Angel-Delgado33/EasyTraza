@@ -5,15 +5,14 @@
 package copernic.cat.easytraza.repository;
 
 import copernic.cat.easytraza.entities.LiniaProduccio;
-import copernic.cat.easytraza.entities.Lot;
-import copernic.cat.easytraza.enums.EstatLot;
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
+ * Repositorio JPA para la entidad {@link LiniaProduccio}.
  *
- * @author angel
+ * <p>Permite realizar operaciones CRUD sobre las líneas de producción
+ * dentro del sistema.</p>
  */
 @Repository
 public interface LiniaProduccioRepository extends JpaRepository<LiniaProduccio, Long> {

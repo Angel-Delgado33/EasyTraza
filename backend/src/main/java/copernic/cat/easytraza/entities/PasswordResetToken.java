@@ -14,8 +14,14 @@ import jakarta.persistence.OneToOne;
 import java.time.LocalDateTime;
 
 /**
+ * Entidad que representa un token de recuperación de contraseña.
  *
- * @author angel
+ * <p>
+ * Se utiliza en el proceso de restablecimiento de contraseña para almacenar un
+ * token único asociado a un usuario, con una fecha de expiración.</p>
+ *
+ * <p>
+ * Permite validar solicitudes de cambio de contraseña de forma segura.</p>
  */
 @Entity
 public class PasswordResetToken {
@@ -44,7 +50,6 @@ public class PasswordResetToken {
     }
 
     // GETTERS & SETTERS
-
     public Long getId() {
         return id;
     }

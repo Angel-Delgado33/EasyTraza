@@ -5,12 +5,21 @@
 package copernic.cat.easytraza.dtos;
 
 /**
+ * DTO utilizado para iniciar el proceso de recuperación de contraseña.
  *
- * @author angel
+ * <p>
+ * Contiene el email del usuario al que se le enviará el enlace o token de
+ * recuperación de contraseña.</p>
  */
 public class ForgotPasswordDto {
+
     private String email;
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-}   
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+}

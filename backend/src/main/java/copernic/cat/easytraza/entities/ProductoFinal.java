@@ -11,8 +11,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 /**
+ * Entidad que representa un producto final.
  *
- * @author angel
+ * <p>Un producto final es el resultado del proceso de producción,
+ * compuesto a partir de materias primas y gestionado dentro de albaranes
+ * y líneas de producción.</p>
+ *
+ * <p>Incluye información básica como nombre y descripción.</p>
  */
 @Entity
 public class ProductoFinal {

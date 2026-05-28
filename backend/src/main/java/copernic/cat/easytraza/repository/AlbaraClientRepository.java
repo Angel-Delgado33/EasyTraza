@@ -9,8 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
+ * Repositorio JPA para la entidad {@link AlbaraClient}.
  *
- * @author angel
+ * <p>Proporciona acceso a operaciones CRUD y consultas básicas
+ * sobre los albaranes de cliente.</p>
  */
 @Repository
 public interface AlbaraClientRepository extends JpaRepository<AlbaraClient, Long> {}

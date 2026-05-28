@@ -5,8 +5,9 @@
 package copernic.cat.easytraza.enums;
 
 /**
+ * Roles disponibles para los usuarios del sistema.
  *
- * @author angel
+ * <p>Define los niveles de acceso y permisos dentro de la aplicación.</p>
  */
 public enum UsuariRol {
     TREBALLADOR,

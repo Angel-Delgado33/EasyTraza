@@ -9,8 +9,15 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
+ * DTO que representa un albarán de cliente.
  *
- * @author angel
+ * <p>
+ * Se utiliza para transferir la información de un albarán entre el backend y
+ * las capas superiores (API REST / frontend).</p>
+ *
+ * <p>
+ * Incluye información del cliente, fecha, estado y las líneas de producción
+ * asociadas.</p>
  */
 public class AlbaraClientDTO {
 
@@ -20,17 +27,37 @@ public class AlbaraClientDTO {
     private List<LiniaProduccioDTO> linies;
     private EstatAlbaraClient estat;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Long getClientId() { return clientId; }
-    public void setClientId(Long clientId) { this.clientId = clientId; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public LocalDateTime getDataHora() { return dataHora; }
-    public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
+    public Long getClientId() {
+        return clientId;
+    }
 
-    public List<LiniaProduccioDTO> getLinies() { return linies; }
-    public void setLinies(List<LiniaProduccioDTO> linies) { this.linies = linies; }
+    public void setClientId(Long clientId) {
+        this.clientId = clientId;
+    }
+
+    public LocalDateTime getDataHora() {
+        return dataHora;
+    }
+
+    public void setDataHora(LocalDateTime dataHora) {
+        this.dataHora = dataHora;
+    }
+
+    public List<LiniaProduccioDTO> getLinies() {
+        return linies;
+    }
+
+    public void setLinies(List<LiniaProduccioDTO> linies) {
+        this.linies = linies;
+    }
 
     public EstatAlbaraClient getEstat() {
         return estat;
@@ -39,6 +66,5 @@ public class AlbaraClientDTO {
     public void setEstat(EstatAlbaraClient estat) {
         this.estat = estat;
     }
-    
-    
+
 }

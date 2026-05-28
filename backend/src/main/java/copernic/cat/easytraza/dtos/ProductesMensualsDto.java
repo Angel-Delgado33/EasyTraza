@@ -5,8 +5,15 @@
 package copernic.cat.easytraza.dtos;
 
 /**
+ * DTO que representa la estadística de productos mensuales.
  *
- * @author angel
+ * <p>
+ * Se utiliza para devolver datos agregados de producción por día dentro de un
+ * mes concreto.</p>
+ *
+ * <p>
+ * Este DTO es utilizado principalmente en gráficos y análisis de
+ * producción.</p>
  */
 public class ProductesMensualsDto {
 

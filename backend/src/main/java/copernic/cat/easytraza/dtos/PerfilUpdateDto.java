@@ -8,8 +8,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
+ * DTO utilizado para la actualización del perfil de usuario.
  *
- * @author angel
+ * <p>
+ * Permite modificar los datos básicos del usuario autenticado, como el nombre
+ * completo y el correo electrónico.</p>
  */
 public class PerfilUpdateDto {
 

@@ -21,14 +21,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
+ * Servicio encargado de la gestión de albaranes de proveedor.
  *
- * @author angel
+ * Permite crear, actualizar, consultar y eliminar albaranes, así como gestionar
+ * los lotes asociados a cada albarán.
+ *
+ * Además, asigna automáticamente el usuario autenticado como creador del
+ * albarán.
  */
 @Service
 public class AlbaraProveidorService {
+
+    private static final Logger logger
+            = LoggerFactory.getLogger(AlbaraProveidorService.class);
 
     @Autowired
     private ProveidorRepository proveidorRepository;
@@ -41,10 +51,17 @@ public class AlbaraProveidorService {
     @Autowired
     private UsuariRepository usuariRepository;
 
-    // ================= CREATE =================
+    /**
+     * Crea un nuevo albarán de proveedor junto con sus lotes asociados.
+     *
+     * El usuario autenticado se asigna automáticamente como creador. Si no se
+     * especifica el estado del lote, se asigna {@link EstatLot#DISPONIBLE}.
+     *
+     * @param dto datos del albarán de proveedor a crear
+     */
     @Transactional
     public void crearAlbara(AlbaraProveidorDto dto) {
-
+        logger.info("Creando albarán de proveedor {}", dto.getNumeroAlbara());
         AlbaraProveidor albara = new AlbaraProveidor();
 
         albara.setNumeroAlbara(dto.getNumeroAlbara());
@@ -79,14 +96,24 @@ public class AlbaraProveidorService {
         }
 
         albara.setLots(lots);
-
+        logger.info("Albarán de proveedor creado correctamente {}", dto.getNumeroAlbara());
         albaraRepo.save(albara);
     }
 
-    // ================= UPDATE =================
+    /**
+     * Actualiza un albarán de proveedor existente.
+     *
+     * Permite actualizar datos generales del albarán y gestionar la creación o
+     * actualización de los lotes asociados.
+     *
+     * Los lotes existentes se actualizan y los nuevos se crean automáticamente.
+     *
+     * @param id identificador del albarán
+     * @param dto datos actualizados del albarán
+     */
     @Transactional
     public void update(Long id, AlbaraProveidorDto dto) {
-
+        logger.info("Actualizando albarán de proveedor id {}", id);
         AlbaraProveidor albara = albaraRepo.findById(id)
                 .orElseThrow();
 
@@ -134,11 +161,11 @@ public class AlbaraProveidorService {
             resultado.add(lot);
         }
 
-        // ❌ NO CLEAR
         albara.getLots().clear();
         albara.getLots().addAll(resultado);
 
         albaraRepo.save(albara);
+        logger.info("Albarán de proveedor actualizado correctamente id {}", id);
     }
 
     // ================= SAFE ENUM PARSER =================
@@ -155,21 +182,39 @@ public class AlbaraProveidorService {
         }
     }
 
-    // ================= READ =================
+    /**
+     * Obtiene todos los albaranes de proveedor.
+     *
+     * @return lista de DTOs
+     */
     public List<AlbaraProveidorDto> findAll() {
+        logger.info("Listado de albaranes de proveedor solicitado");
         return albaraRepo.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
     }
 
+    /**
+     * Obtiene un albarán por su ID.
+     *
+     * @param id identificador del albarán
+     * @return DTO del albarán
+     */
     public AlbaraProveidorDto findById(Long id) {
+        logger.info("Consulta de albarán proveedor id {}", id);
         AlbaraProveidor albara = albaraRepo.findById(id)
                 .orElseThrow();
 
         return toDto(albara);
     }
 
+    /**
+     * Convierte un albarán de proveedor a DTO.
+     *
+     * @param a entidad albarán
+     * @return DTO con los datos del albarán
+     */
     private AlbaraProveidorDto toDto(AlbaraProveidor a) {
 
         AlbaraProveidorDto dto = new AlbaraProveidorDto();
@@ -202,17 +247,29 @@ public class AlbaraProveidorService {
         return dto;
     }
 
-    // ================= DELETE =================
+    /**
+     * Elimina un albarán de proveedor.
+     *
+     * @param id identificador del albarán a eliminar
+     */
     @Transactional
     public void delete(Long id) {
+        logger.warn("Eliminación de albarán proveedor id {}", id);
         albaraRepo.deleteById(id);
+        logger.info("Albarán proveedor eliminado id {}", id);
     }
 
+    /**
+     * Obtiene el usuario autenticado actualmente.
+     *
+     * @return entidad Usuario logueado
+     * @throws RuntimeException si no se encuentra el usuario
+     */
     private Usuari getCurrentUser() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
-
+        logger.debug("Obteniendo usuario actual {}", email);
         return usuariRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
     }
