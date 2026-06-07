@@ -73,23 +73,17 @@ function aplicarModo() {
 
         const el = document.getElementById(id);
 
-        if (el) {
-            el.disabled = true;
-        }
+        if (el) el.disabled = true;
     });
 
-    document.querySelectorAll(
-        "#lotesContainer input, #lotesContainer select"
-    ).forEach(el => el.disabled = true);
+    document.querySelectorAll("#lotesContainer input, #lotesContainer select")
+        .forEach(el => el.disabled = true);
 }
 
 /* ================= PROVEEDORES ================= */
 async function cargarProveedores() {
 
-    const r = await fetch(API_PROV, {
-        headers: headers()
-    });
-
+    const r = await fetch(API_PROV, { headers: headers() });
     const data = await r.json();
 
     const s = document.getElementById("proveidor");
@@ -109,42 +103,27 @@ async function cargarProveedores() {
 /* ================= MATERIAS ================= */
 async function cargarMaterias() {
 
-    const r = await fetch(API_MP, {
-        headers: headers()
-    });
-
+    const r = await fetch(API_MP, { headers: headers() });
     materias = await r.json();
 }
 
 /* ================= CARGAR ALBARÁN ================= */
 async function cargarAlbara(id) {
 
-    const r = await fetch(`${API}/${id}`, {
-        headers: headers()
-    });
-
+    const r = await fetch(`${API}/${id}`, { headers: headers() });
     const d = await r.json();
 
     numeroAlbara.value = d.numeroAlbara || "";
-
     dataEntrada.value = d.dataEntrada || "";
-
     proveidor.value = d.proveidorId || "";
-
     creatPerNom.value = d.creatPerNom || "-";
 
-    // 🔥 NORMALIZAR
     lots = (d.lots || []).map(l => ({
         id: l.id || null,
-
         loteCodigo: l.loteCodigo || "",
-
         materiaPrimaId: l.materiaPrimaId ?? null,
-
-        estat: l.estat || "DISPONIBLE",
-
+        estat: "DISPONIBLE",
         dataConsumPreferent: l.dataConsumPreferent || "",
-
         quantitat: l.quantitat || ""
     }));
 
@@ -157,13 +136,11 @@ async function procesarOCR() {
     const fileInput = document.getElementById("ocrFile");
 
     if (!fileInput.files.length) {
-
         showToast("Selecciona una imagen", "error");
         return;
     }
 
     const formData = new FormData();
-
     formData.append("file", fileInput.files[0]);
 
     try {
@@ -176,30 +153,20 @@ async function procesarOCR() {
             body: formData
         });
 
-        if (!res.ok) {
-            throw new Error();
-        }
+        if (!res.ok) throw new Error();
 
         const data = await res.json();
 
-        if (data.numeroAlbara) {
-            numeroAlbara.value = data.numeroAlbara;
-        }
-
-        if (data.dataEntrada) {
-            dataEntrada.value = data.dataEntrada;
-        }
-
-        if (data.proveidorId) {
-            proveidor.value = data.proveidorId;
-        }
+        if (data.numeroAlbara) numeroAlbara.value = data.numeroAlbara;
+        if (data.dataEntrada) dataEntrada.value = data.dataEntrada;
+        if (data.proveidorId) proveidor.value = data.proveidorId;
 
         if (data.lots?.length > 0) {
 
             lots = data.lots.map(l => ({
                 loteCodigo: l.loteCodigo || "",
                 materiaPrimaId: l.materiaPrimaId ?? null,
-                estat: l.estat || "DISPONIBLE",
+                estat: "DISPONIBLE",
                 dataConsumPreferent: l.dataConsumPreferent || "",
                 quantitat: l.quantitat || ""
             }));
@@ -210,7 +177,6 @@ async function procesarOCR() {
         showToast("OCR procesado correctamente");
 
     } catch {
-
         showToast("Error en OCR", "error");
     }
 }
@@ -232,10 +198,9 @@ function addLote() {
 function renderLotes() {
 
     const c = document.getElementById("lotesContainer");
-
     c.innerHTML = "";
 
-    const isEdit = !!albaraId;
+    const isViewMode = !!albaraId && isView;
 
     lots.forEach((l, i) => {
 
@@ -270,67 +235,16 @@ function renderLotes() {
 
                 <input
                     type="number"
-                    min="0"
                     value="${l.quantitat}"
-                    onchange="lots[${i}].quantitat=Number(this.value)"
+                    onchange="lots[${i}].quantitat=this.value"
                 >
 
-                ${
-                    isEdit
-                    ? `
-                        <select disabled>
-                            <option ${l.estat === "DISPONIBLE" ? "selected" : ""}>
-                                Disponible
-                            </option>
-
-                            <option ${l.estat === "ABIERTO" ? "selected" : ""}>
-                                Abierto
-                            </option>
-
-                            <option ${l.estat === "ACABADO" ? "selected" : ""}>
-                                Acabado
-                            </option>
-                        </select>
-                    `
-                    : `
-                        <select onchange="lots[${i}].estat=this.value">
-
-                            <option
-                                value="DISPONIBLE"
-                                ${l.estat === "DISPONIBLE" ? "selected" : ""}
-                            >
-                                Disponible
-                            </option>
-
-                            <option
-                                value="ABIERTO"
-                                ${l.estat === "ABIERTO" ? "selected" : ""}
-                            >
-                                Abierto
-                            </option>
-
-                            <option
-                                value="ACABADO"
-                                ${l.estat === "ACABADO" ? "selected" : ""}
-                            >
-                                Acabado
-                            </option>
-
-                        </select>
-                    `
-                }
+                <input type="text" value="DISPONIBLE" disabled>
 
                 ${
-                    isView
-                    ? ""
-                    : `
-                        <button
-                            class="btn-remove-lote"
-                            onclick="removeLote(${i})"
-                        >
-                            ✕
-                        </button>
-                    `
+                    isViewMode
+                        ? ""
+                        : `<button class="btn-remove-lote" onclick="removeLote(${i})">✕</button>`
                 }
 
             </div>
@@ -339,9 +253,7 @@ function renderLotes() {
 }
 
 function removeLote(i) {
-
     lots.splice(i, 1);
-
     renderLotes();
 }
 
@@ -349,13 +261,11 @@ function removeLote(i) {
 function validar() {
 
     if (!numeroAlbara.value) {
-
         showToast("Número obligatorio", "error");
         return false;
     }
 
     if (lots.length === 0) {
-
         showToast("Añade al menos un lote", "error");
         return false;
     }
@@ -368,10 +278,14 @@ function guardarAlbara() {
 
     if (!validar()) return;
 
+    lots = lots.map(l => ({
+        ...l,
+        estat: "DISPONIBLE"
+    }));
+
     const dto = {
 
         numeroAlbara: numeroAlbara.value,
-
         dataEntrada: dataEntrada.value,
 
         proveidorId: proveidor.value
@@ -384,17 +298,12 @@ function guardarAlbara() {
     fetch(albaraId ? `${API}/${albaraId}` : API, {
 
         method: albaraId ? "PUT" : "POST",
-
         headers: headers(),
-
         body: JSON.stringify(dto)
-
     })
     .then(r => {
 
-        if (!r.ok) {
-            throw new Error();
-        }
+        if (!r.ok) throw new Error();
 
         showToast("Guardado correcto");
 
