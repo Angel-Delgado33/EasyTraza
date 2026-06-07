@@ -2,9 +2,20 @@ function initSidebar() {
     const sidebar = document.querySelector(".sidebar");
     if (!sidebar) return;
 
+    const user = JSON.parse(localStorage.getItem("usuario") || "null");
+    const role = (user?.rol || "").toUpperCase();
+
     const buttons = sidebar.querySelectorAll("button");
 
     buttons.forEach(btn => {
+
+        // FILTRO DE ROLES
+        const requiredRole = btn.dataset.role;
+
+        if (requiredRole === "ADMIN" && role !== "ADMIN") {
+            btn.style.display = "none";
+            return;
+        }
 
         const route = btn.dataset.route;
         const action = btn.dataset.action;
@@ -26,7 +37,6 @@ function initSidebar() {
 
     setActivePage();
 }
-
 /* =========================
    ACTIVE PAGE
 ========================= */
