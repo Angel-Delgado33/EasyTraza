@@ -15,6 +15,17 @@ const urlParams = new URLSearchParams(window.location.search);
 const albaraId = urlParams.get("id");
 const isView = urlParams.get("view") === "true";
 
+function showToast(message, type = "success") {
+    const container = document.getElementById("toast-container");
+
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.innerText = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 3000);
+}
 function headers() {
     return {
         "Authorization": "Bearer " + localStorage.getItem("token"),
@@ -63,51 +74,52 @@ async function cargarUsuaris() {
 /* ================= CARGAR ================= */
 function cargarAlbara(id) {
 
-    fetch(`${API}/${id}`, { headers: headers() })
-        .then(r => r.json())
-        .then(a => {
+    fetch(`${API}/${id}`, {headers: headers()})
+            .then(r => r.json())
+            .then(a => {
 
-            albara = a;
+                albara = a;
 
-            document.getElementById("client").value =
-                a.client?.id || "";
+                document.getElementById("client").value =
+                        a.client?.id || "";
 
-            document.getElementById("dataHora").value =
-                a.dataHora?.slice(0, 16);
+                document.getElementById("dataHora").value =
+                        a.dataHora?.slice(0, 16);
 
-            document.getElementById("estat").value =
-                a.estat || "PENDENT";
+                document.getElementById("estat").value =
+                        a.estat || "PENDENT";
 
-            // 🔥 si está entregado → abrir automáticamente en modo visualización
-            if (a.estat === "LLIURAT") {
+                // 🔥 si está entregado → abrir automáticamente en modo visualización
+                if (a.estat === "LLIURAT") {
 
-                document.getElementById("btnGuardar").style.display = "none";
-                document.getElementById("btnAddLinea").style.display = "none";
+                    document.getElementById("btnGuardar").style.display = "none";
+                    document.getElementById("btnAddLinea").style.display = "none";
 
-                ["client", "dataHora", "estat"].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.disabled = true;
-                });
-            }
+                    ["client", "dataHora", "estat"].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el)
+                            el.disabled = true;
+                    });
+                }
 
-            lineas = (a.linies || []).map(l => ({
-                productoFinalId: l.productoFinal?.id || "",
-                quantitat: l.quantitat || 1,
-                usuariId: l.usuari?.id || ""
-            }));
+                lineas = (a.linies || []).map(l => ({
+                        productoFinalId: l.productoFinal?.id || "",
+                        quantitat: l.quantitat || 1,
+                        usuariId: l.usuari?.id || ""
+                    }));
 
-            renderLineas();
+                renderLineas();
 
-            // 🔥 bloquear inputs de líneas también
-            if (a.estat === "LLIURAT") {
+                // 🔥 bloquear inputs de líneas también
+                if (a.estat === "LLIURAT") {
 
-                document.querySelectorAll(
-                    "#lineasContainer select, #lineasContainer input, #lineasContainer button"
-                ).forEach(el => el.disabled = true);
-            }
+                    document.querySelectorAll(
+                            "#lineasContainer select, #lineasContainer input, #lineasContainer button"
+                            ).forEach(el => el.disabled = true);
+                }
 
-            aplicarModo();
-        });
+                aplicarModo();
+            });
 }
 
 
@@ -190,22 +202,46 @@ function removeLinea(i) {
 }
 
 /* ================= GUARDAR ================= */
-function guardar() {
+async function guardar() {
 
     const dto = {
         clientId: document.getElementById("client").value,
         dataHora: document.getElementById("dataHora").value,
-        estat: document.getElementById("estat").value, 
+        estat: document.getElementById("estat").value,
         linies: lineas
     };
 
-    fetch(albaraId ? `${API}/${albaraId}` : API, {
-        method: albaraId ? "PUT" : "POST",
-        headers: headers(),
-        body: JSON.stringify(dto)
-    })
-    .then(r => {
-        if (!r.ok) throw new Error();
-        location.href = "/albaranesclient.html";
-    });
+    try {
+        const res = await fetch(albaraId ? `${API}/${albaraId}` : API, {
+            method: albaraId ? "PUT" : "POST",
+            headers: headers(),
+            body: JSON.stringify(dto)
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            const msg = err.message || "";
+
+            if (msg.includes("lotes abiertos")) {
+                showToast("No hay lotes abiertos disponibles", "error");
+            } else if (msg.includes("albarán entregado")) {
+                showToast("El albarán ya está entregado", "error");
+            } else if (msg.includes("Cantidad inválida")) {
+                showToast("Cantidad inválida", "error");
+            } else {
+                showToast(msg || "Error al guardar el albarán", "error");
+            }
+
+            return;
+        }
+
+        showToast("Albarán guardado correctamente", "success");
+
+        setTimeout(() => {
+            location.href = "/albaranesclient.html";
+        }, 800);
+
+    } catch (e) {
+        showToast("Error de conexión con el servidor", "error");
+    }
 }
